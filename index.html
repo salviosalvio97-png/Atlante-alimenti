@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5f38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alimenti">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Atlante di frutta e verdura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: fresco, da banco del mercato, preciso come una tabella di composizione
+   IDEA: le etichette dipinte delle cassette di frutta + la scheda tecnica di laboratorio
+   PICTURE: illustrazione stilizzata di ogni alimento, grande, su fondo colorato del suo colore
+   COLOUR and TYPE: bianco carta, verde foglia profondo, rosso pomodoro come accento; Young Serif + Figtree
+   LAYOUT: griglia di cassette, scheda a tutta pagina con dati nutrizionali a barre */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#17231b,#eef3ee);--mut:light-dark(#5b6a60,#a3b2a8);
+--leaf:light-dark(#1f5f38,#5cc184);--leaf2:light-dark(#e6f1e9,#16271c);--acc:light-dark(#d8442c,#ff7a5c);
+--card:light-dark(#f6f8f5,#17211a);--line:light-dark(#dfe6e0,#2a382e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--leaf);color:#fff;padding-bottom:22px;padding-top:max(clamp(20px,3.5vw,48px),env(safe-area-inset-top))}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:8px 0 18px;opacity:.88;max-width:60ch}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:16px}
+input[type=search]{flex:1 1 240px;min-height:46px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#17231b}
+select{min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 10px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600}
+.tab[aria-pressed=true]{background:#fff;color:var(--leaf);border-color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px}
+.count{color:var(--mut);margin-left:auto;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:0;border-radius:18px;background:var(--card);padding:0;overflow:hidden;color:inherit;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .pic{aspect-ratio:1;padding:12%}
+.tile .pic svg{width:100%;height:100%;display:block}
+.tile b{font-family:"Young Serif",serif;font-weight:400;font-size:19px;padding:10px 12px 0}
+.tile small{color:var(--mut);padding:0 12px 12px;font-size:13px}
+.empty{padding:40px 0;color:var(--mut)}
+/* scheda */
+#view{display:none}
+body.detail #list,body.compare #list{display:none}
+body.detail #view,body.compare #view{display:block}
+.back{min-height:44px;border:0;background:none;color:var(--leaf);font-weight:700;padding:0;margin-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(18px,4vw,48px);align-items:center}
+.hero .pic{border-radius:28px;aspect-ratio:1;padding:14%;max-width:420px;width:100%}
+.hero h2{font-size:clamp(36px,6vw,52px)}
+.sci{font-style:italic;color:var(--mut);font-size:18px;margin:6px 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tag{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--leaf2);color:var(--leaf);font-weight:600}
+.tag.hot{background:var(--acc);color:#fff}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--leaf);background:transparent;color:var(--leaf);font-weight:700}
+.btn.on{background:var(--leaf);color:#fff}
+.sec{margin-top:clamp(28px,4vw,44px)}
+.sec h3{font-size:26px;margin-bottom:12px}
+.note{color:var(--mut);font-size:14px}
+.macros{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.m{background:var(--card);border-radius:14px;padding:12px 14px}
+.m span{display:block;color:var(--mut);font-size:13px}
+.m strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--leaf);border-radius:6px}
+.bar .t i.hi{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.cal div{text-align:center;font-size:13px;padding:8px 0;border-radius:8px;background:var(--line);color:var(--mut)}
+.cal div.on{background:var(--leaf);color:#fff;font-weight:700}
+dl.org{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 16px;margin:0}
+dl.org dt{color:var(--mut)}dl.org dd{margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.box{background:var(--card);border-radius:16px;padding:16px 18px}
+.box h4{margin:0 0 6px;font-size:16px}
+.box.warn{background:light-dark(#fdeee9,#2a1712)}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:0 0 min(82%,360px);margin:0;scroll-snap-align:start}
+.phb{display:block;width:100%;padding:0;border:0;background:var(--card);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.phb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gal figcaption{font-size:13px;color:var(--mut);margin-top:5px;line-height:1.4}
+.galnav{display:flex;align-items:center;gap:12px;margin-top:8px;color:var(--mut);font-size:14px}
+.galnav button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
+.phmsg{color:var(--mut);font-size:15px;padding:12px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:8px}
+.lbc{color:#ddd;font-size:14px;text-align:center;margin:10px 0}.lbc a{color:#9fe0b4}
+.lbx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+.lbn{display:flex;gap:16px}.lbn button{width:56px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px}
+.dl{margin-top:14px}.dl button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--leaf);background:transparent;color:var(--leaf);font-weight:700}
+.photos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.photos figure{flex:0 0 min(80%,340px);margin:0;scroll-snap-align:start}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--card);display:block}
+.photos figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+a{color:var(--leaf)}
+.tray{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;display:none;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:5;max-width:calc(100vw - 24px)}
+.tray.show{display:flex}
+.tray button{min-height:44px;border-radius:999px;border:0;padding:0 16px;background:var(--acc);color:#fff;font-weight:700}
+.tray .x{background:transparent;color:var(--bg);padding:0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:"Young Serif",serif;font-weight:400;font-size:18px;vertical-align:bottom}
+thead th svg{width:56px;height:56px;display:block;margin-left:auto}
+td.best{color:var(--acc);font-weight:700}
+.scroll{overflow-x:auto}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero .pic{max-width:260px}.bar{grid-template-columns:6.5em minmax(0,1fr) 6.5em;font-size:14px}dl.org{grid-template-columns:1fr}dl.org dd{margin-bottom:8px}.cal div{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Atlante di frutta e verdura</h1>
+<p>Schede nutrizionali e organolettiche per 100 g di parte edibile, da tabelle di composizione scientifiche.</p>
+<div class="search"><input type="search" id="q" placeholder="Cerca per nome comune o scientifico…" aria-label="Cerca"></div>
+<div class="tabs" role="group" aria-label="Categoria">
+<button class="tab" data-c="" aria-pressed="true">Tutti</button>
+<button class="tab" data-c="f" aria-pressed="false">Frutta</button>
+<button class="tab" data-c="v" aria-pressed="false">Verdura e ortaggi</button>
+</div>
+</div></header>
+
+<main>
+<section id="list" class="band"><div class="wrap">
+<div class="filters">
+<label class="chk"><input type="checkbox" id="now"> Di stagione ora</label>
+<select id="fam" aria-label="Famiglia botanica"></select>
+<select id="rich" aria-label="Ricco di">
+<option value="">Ricco di…</option>
+<option value="11">Vitamina C</option><option value="12">Vitamina A</option><option value="13">Folati</option>
+<option value="7">Potassio</option><option value="8">Calcio</option><option value="9">Magnesio</option><option value="10">Ferro</option><option value="6">Fibra</option>
+</select>
+<select id="sort" aria-label="Ordina">
+<option value="n">Ordina: nome</option><option value="0">Meno calorie</option><option value="-0">Più calorie</option>
+</select>
+<span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+</div></section>
+<section id="view" class="band"><div class="wrap" id="vw"></div></section>
+</main>
+
+<div class="tray" id="tray"><span id="trayT"></span><button id="goCmp">Confronta</button><button class="x" id="clr" aria-label="Svuota confronto">✕</button></div>
+
+<footer class="band"><div class="wrap">
+Valori per 100 g di parte edibile, alimento crudo. Riferimenti: CREA – Tabelle di composizione degli alimenti; USDA FoodData Central (SR Legacy) per i dati mancanti.
+Percentuali sui valori nutritivi di riferimento (VNR) del Reg. UE 1169/2011; “fonte di” ≥15% e “ricco di” ≥30% del VNR per 100 g, come nel Reg. CE 1924/2006 (fibra: 3 g e 6 g).
+Foto da Wikimedia Commons con i rispettivi autori e licenze. Prima versione: 47 alimenti.
+<div class="dl" id="dlbox" hidden><p><b>Foto per l'uso offline.</b> Scarica in una volta le foto principali di tutti gli alimenti (3 per alimento), così le vedi anche senza rete. Serve una connessione, meglio il Wi-Fi.</p><button type="button" id="dlbtn">Scarica le foto</button> <span id="dlout" class="note"></span></div>
+</div></footer>
+
+<script>
+{
+// [kcal, acqua g, proteine g, grassi g, carboidrati g, zuccheri g, fibra g, K mg, Ca mg, Mg mg, Fe mg, vit C mg, vit A µg RAE, folati µg]
+const D=[
+{id:"mela",n:"Mela",s:"Malus domestica",f:"Rosacee",c:"f",p:"Frutto (pomo)",sh:"mela",col:["#d93a2f","#6b3a1e","#4f8f3a"],v:[52,85.6,.3,.2,13.8,10.4,2.4,107,6,5,.12,4.6,3,3],m:[8,3],o:["Buccia rossa, gialla o verde a seconda della varietà; polpa bianco-crema che imbrunisce al taglio","Fruttato, fresco, più intenso nelle varietà aromatiche (Renetta, Fuji)","Dolce-acidulo, l'equilibrio cambia molto tra varietà","Croccante e succosa; farinosa se troppo matura o mal conservata","Buccia lucida e soda, picciolo che si stacca facilmente, profumo marcato"],k:"In frigorifero fino a 4–6 settimane, lontana da ortaggi a foglia: rilascia etilene che li fa appassire.",u:"Cruda, cotta al forno, in torte, composte, strudel; si abbina a formaggi stagionati e noci.",w:"Semi da non masticare in quantità (amigdalina). Possibili allergie crociate con il polline di betulla.",wk:"Malus domestica"},
+{id:"pera",n:"Pera",s:"Pyrus communis",f:"Rosacee",c:"f",p:"Frutto (pomo)",sh:"pera",col:["#c9c23a","#6b4a22","#4f8f3a"],v:[57,83.7,.4,.1,15.2,9.8,3.1,116,9,7,.18,4.3,1,7],m:[7,12],o:["Buccia verde, gialla o rugginosa; polpa bianca","Delicato, dolce, floreale nelle varietà Williams","Dolce, poco acido","Fondente e succosa a maturazione, granulosa per le cellule pietrose","Cede leggermente alla pressione vicino al picciolo"],k:"Matura a temperatura ambiente, poi in frigorifero per pochi giorni.",u:"Cruda con formaggi (pecorino, gorgonzola), cotta al vino rosso, in torte.",w:"Contiene sorbitolo e fruttosio in eccesso: può dare fastidi intestinali a chi soffre di colon irritabile.",wk:"Pyrus communis"},
+{id:"arancia",n:"Arancia",s:"Citrus sinensis",f:"Rutacee",c:"f",p:"Frutto (esperidio)",sh:"agrume",col:["#f28a1b","#c2560c","#3d7d34"],v:[47,86.8,.9,.1,11.8,9.4,2.4,181,40,10,.1,53.2,11,30],m:[11,4],o:["Buccia arancione; polpa arancio o rossa nelle varietà pigmentate (Tarocco, Moro, Sanguinello)","Agrumato intenso, oli essenziali nella buccia","Dolce-acidulo; le rosse hanno note di frutti di bosco","Spicchi succosi con vescicole ben distinte","Pesante in mano, buccia sottile e profumata"],k:"A temperatura ambiente per una settimana, in frigorifero fino a 3 settimane.",u:"Fresca, spremuta, in insalata con finocchio e olive, scorza in pasticceria.",w:"La buccia dei frutti trattati non va usata: scegliere frutti “non trattati” per le scorze.",wk:"Arancia"},
+{id:"limone",n:"Limone",s:"Citrus limon",f:"Rutacee",c:"f",p:"Frutto (esperidio)",sh:"limone",col:["#f5d628","#c9a30c","#3d7d34"],v:[29,89,1.1,.3,9.3,2.5,2.8,138,26,8,.6,53,1,11],m:[1,12],o:["Buccia gialla brillante, polpa giallo pallido","Agrumato pungente, molto aromatico nella scorza","Acido netto, con lieve amaro dell'albedo","Succoso, spicchi tenerissimi","Buccia liscia e lucida, frutto pesante"],k:"In frigorifero fino a 3–4 settimane; il succo si ossida in poche ore.",u:"Succo per condire pesce e verdure, scorza per dolci e risotti, limoncello.",w:"L'acidità può irritare chi ha reflusso gastroesofageo e intaccare lo smalto dei denti.",wk:"Citrus limon"},
+{id:"mandarino",n:"Mandarino",s:"Citrus reticulata",f:"Rutacee",c:"f",p:"Frutto (esperidio)",sh:"mandarino",col:["#f48a1e","#c45a10","#3d7d34"],v:[53,85.2,.8,.3,13.3,10.6,1.8,166,37,12,.15,26.7,34,16],m:[11,2],o:["Buccia arancione sottile e facile da staccare","Profumo dolce e intenso, molto caratteristico","Dolce, poco acido","Spicchi teneri, con semi nel mandarino, senza nella clementina","Buccia aderente e lucida, senza zone molli"],k:"In luogo fresco per una settimana, in frigorifero un po' di più.",u:"Fresco, in macedonia, scorza candita, liquori.",w:"Nessuna avvertenza particolare oltre alle allergie agli agrumi, rare.",wk:"Citrus reticulata"},
+{id:"banana",n:"Banana",s:"Musa × paradisiaca",f:"Musacee",c:"f",p:"Frutto (bacca)",sh:"banana",col:["#f3d23a","#5a4217","#3d7d34"],v:[89,74.9,1.1,.3,22.8,12.2,2.6,358,5,27,.26,8.7,3,20],m:null,o:["Buccia gialla che si macchia di bruno maturando; polpa crema","Dolce, con note di vaniglia (acetato di isoamile)","Dolce, più amidaceo se acerba","Morbida e cremosa","Buccia gialla con piccole macchie brune: zuccheri al massimo"],k:"A temperatura ambiente; il frigorifero annerisce la buccia ma non la polpa.",u:"Fresca, nei frullati, in torte e pane alla banana, congelata per gelati.",w:"Ricca di potassio: attenzione in caso di insufficienza renale. Allergia crociata con il lattice.",wk:"Banana"},
+{id:"fragola",n:"Fragola",s:"Fragaria × ananassa",f:"Rosacee",c:"f",p:"Falso frutto (ricettacolo)",sh:"fragola",col:["#e0283a","#f6d34a","#3f8a35"],v:[32,91,.7,.3,7.7,4.9,2,153,16,13,.41,58.8,1,24],m:[4,6],o:["Rosso vivo e lucido, con acheni gialli in superficie","Molto aromatico, note di caramello e frutti rossi (furaneolo)","Dolce-acidulo","Polpa tenera e succosa","Colore uniforme fino al colletto, calice verde fresco"],k:"In frigorifero 2–3 giorni, non lavate; lavarle solo prima del consumo.",u:"Fresche, con limone o aceto balsamico, in torte, gelati, marmellate.",w:"Possono scatenare reazioni pseudoallergiche (liberano istamina), anche nei bambini.",wk:"Fragaria × ananassa"},
+{id:"uva",n:"Uva",s:"Vitis vinifera",f:"Vitacee",c:"f",p:"Frutto (bacca) in grappolo",sh:"grappolo",col:["#6a2e6e","#3b1640","#5d8a2c"],v:[69,80.5,.7,.2,18.1,15.5,.9,191,10,7,.36,3.2,3,2],m:[8,10],o:["Acini bianchi, verdi, rosa o neri, ricoperti di pruina","Fruttato; moscato e fragola nelle varietà aromatiche","Dolce, con buccia leggermente astringente","Acini succosi e croccanti","Acini sodi, ben attaccati al raspo verde"],k:"In frigorifero 5–7 giorni, senza lavarla prima.",u:"Fresca, con formaggi, schiacciata all'uva, mostarde.",w:"Tossica per cani e gatti. Molti zuccheri: moderare in caso di diabete.",wk:"Uva"},
+{id:"kiwi",n:"Kiwi",s:"Actinidia deliciosa",f:"Actinidiacee",c:"f",p:"Frutto (bacca)",sh:"kiwi",col:["#8bbd2e","#7a5a32","#f2f0c4"],v:[61,83.1,1.1,.5,14.7,9,3,312,34,17,.31,92.7,4,25],m:[11,4],o:["Buccia bruna pelosa, polpa verde smeraldo con semi neri a raggiera","Fresco, erbaceo","Dolce-acidulo, molto fresco","Succosa e tenera, semi croccanti","Cede leggermente sotto il pollice"],k:"Acerbo a temperatura ambiente; maturo in frigorifero fino a 2 settimane.",u:"Fresco, in macedonia, frullati; l'actinidina intenerisce la carne.",w:"Allergene frequente (actinidina), anche crociato con lattice e polline. Impedisce di rapprendere la gelatina.",wk:"Actinidia deliciosa"},
+{id:"pesca",n:"Pesca",s:"Prunus persica",f:"Rosacee",c:"f",p:"Frutto (drupa)",sh:"drupa",col:["#f4985a","#d4483a","#4f8f3a"],v:[39,88.9,.9,.3,9.5,8.4,1.5,190,6,9,.25,6.6,16,4],m:[6,9],o:["Buccia vellutata gialla e rossa (liscia nella pesca noce), polpa gialla o bianca","Intenso, floreale e fruttato","Dolce, poco acido","Succosa e fondente","Profumo forte, leggera cedevolezza"],k:"A temperatura ambiente per completare la maturazione, poi in frigorifero 2–3 giorni.",u:"Fresca, al vino, ripiena al forno (pesche all'amaretto), confetture.",w:"Allergene importante nel Sud Europa (proteina LTP, concentrata nella buccia).",wk:"Prunus persica"},
+{id:"albicocca",n:"Albicocca",s:"Prunus armeniaca",f:"Rosacee",c:"f",p:"Frutto (drupa)",sh:"drupa",col:["#f5a33a","#d86a1c","#4f8f3a"],v:[48,86.3,1.4,.4,11.1,9.2,2,259,13,10,.39,10,96,9],m:[6,7],o:["Buccia vellutata arancione con guance rosse","Fruttato e floreale","Dolce con buona acidità","Polpa tenera e poco succosa","Colore arancio pieno, polpa cedevole"],k:"Molto deperibile: in frigorifero 2–3 giorni.",u:"Fresca, essiccata, confetture, crostate.",w:"Il seme interno non va consumato: contiene amigdalina, che libera cianuro.",wk:"Prunus armeniaca"},
+{id:"ciliegia",n:"Ciliegia",s:"Prunus avium",f:"Rosacee",c:"f",p:"Frutto (drupa)",sh:"ciliegia",col:["#b3122a","#5a3a1a","#4f8f3a"],v:[63,82.3,1.1,.2,16,12.8,2.1,222,13,11,.36,7,3,4],m:[5,7],o:["Buccia lucida dal rosso vivo al quasi nero","Fruttato, leggermente di mandorla","Dolce; acido nelle amarene (Prunus cerasus)","Croccante nei duroni, tenera nelle tenerine","Picciolo verde e flessibile, buccia tesa"],k:"In frigorifero 3–5 giorni con il picciolo.",u:"Fresche, sotto spirito, clafoutis, confetture.",w:"Allergia crociata con pesca (LTP). Noccioli da non masticare.",wk:"Prunus avium"},
+{id:"anguria",n:"Anguria",s:"Citrullus lanatus",f:"Cucurbitacee",c:"f",p:"Frutto (peponide)",sh:"anguria",col:["#e8394a","#2f6e2a","#9cc65a"],v:[30,91.4,.6,.2,7.6,6.2,.4,112,7,10,.24,8.1,28,3],m:[6,8],o:["Buccia verde striata, polpa rossa con semi neri","Leggero, fresco, erbaceo","Dolce e acquoso","Croccante e granulosa, molto succosa","Suono sordo e pieno alla percussione, macchia gialla dove poggiava a terra"],k:"Intera al fresco una settimana; tagliata, coperta, in frigorifero 3–4 giorni.",u:"Fresca, in insalata con feta e menta, granite.",w:"Più del 90% di acqua: buon contributo all'idratazione estiva.",wk:"Citrullus lanatus"},
+{id:"melone",n:"Melone",s:"Cucumis melo",f:"Cucurbitacee",c:"f",p:"Frutto (peponide)",sh:"melone",col:["#e3c879","#b39a52","#5f8a35"],v:[34,90.2,.8,.2,8.2,7.9,.9,267,9,12,.21,36.7,169,21],m:[6,9],o:["Buccia retata o liscia, polpa arancione (cantalupo) o verde-bianca","Muschiato intenso nei frutti maturi","Dolce","Polpa succosa e fondente","Profumo deciso al picciolo, che si stacca facilmente"],k:"Intero a temperatura ambiente; tagliato in frigorifero 3 giorni, ben chiuso.",u:"Fresco, con prosciutto crudo, in sorbetti.",w:"La buccia retata trattiene batteri: lavarla prima di tagliare.",wk:"Cucumis melo"},
+{id:"fico",n:"Fico",s:"Ficus carica",f:"Moracee",c:"f",p:"Infruttescenza (siconio)",sh:"fico",col:["#6e3a6a","#3a1c38","#5d8a2c"],v:[74,79.1,.8,.3,19.2,16.3,2.9,232,35,17,.37,2,7,6],m:[7,9],o:["Buccia verde o violacea, interno rosso-rosato","Dolce, di miele","Molto dolce","Polpa morbida con acheni croccanti","Si piega sul picciolo, buccia con piccole crepe, gocce di nettare"],k:"Deperibilissimo: in frigorifero 1–2 giorni.",u:"Fresco con prosciutto, essiccato, confetture, con formaggi erborinati.",w:"Il lattice della pianta può irritare la pelle al sole (fitofotodermatite).",wk:"Ficus carica"},
+{id:"ananas",n:"Ananas",s:"Ananas comosus",f:"Bromeliacee",c:"f",p:"Infruttescenza (sorosio)",sh:"ananas",col:["#e8b43a","#8a5a1c","#3f8a35"],v:[50,86,.5,.1,13.1,9.9,1.4,109,13,12,.29,47.8,3,18],m:null,o:["Buccia a squame giallo-bruna, polpa gialla","Tropicale, intenso","Dolce-acidulo","Fibrosa e succosa","Profumo dolce alla base, foglie centrali che si sfilano"],k:"Non matura dopo la raccolta; tagliato in frigorifero 3–4 giorni.",u:"Fresco, grigliato, in macedonie; la bromelina intenerisce la carne.",w:"La bromelina può irritare la bocca. Impedisce di rapprendere la gelatina.",wk:"Ananas comosus"},
+{id:"mirtillo",n:"Mirtillo",s:"Vaccinium corymbosum",f:"Ericacee",c:"f",p:"Frutto (bacca)",sh:"bacche",col:["#3f4f9a","#22284f","#4f8f3a"],v:[57,84.2,.7,.3,14.5,10,2.4,77,6,6,.28,9.7,3,6],m:[6,8],o:["Bacche blu-violacee con pruina chiara","Delicato, di frutti di bosco","Dolce con leggera acidità","Polpa tenera, buccia sottile","Colore blu uniforme, pruina intatta"],k:"In frigorifero fino a una settimana; si congelano bene.",u:"Freschi, nello yogurt, muffin, crostate, confetture.",w:"Valori riferiti al mirtillo gigante americano; il mirtillo nero selvatico (V. myrtillus) è più ricco di antociani.",wk:"Vaccinium corymbosum"},
+{id:"lampone",n:"Lampone",s:"Rubus idaeus",f:"Rosacee",c:"f",p:"Frutto aggregato (polidrupa)",sh:"lampone",col:["#d8285a","#8a1238","#4f8f3a"],v:[52,85.8,1.2,.7,11.9,4.4,6.5,151,25,22,.69,26.2,2,21],m:[6,9],o:["Rosso-rosato, vellutato, cavo all'interno","Molto profumato, floreale (chetone del lampone)","Dolce-acidulo","Delicatissimo, si sfalda facilmente","Si stacca dal ricettacolo senza sforzo"],k:"In frigorifero 1–2 giorni, in un solo strato.",u:"Freschi, coulis, sorbetti, crostate, confetture.",w:"Tra i frutti più ricchi di fibra.",wk:"Rubus idaeus"},
+{id:"melograno",n:"Melograno",s:"Punica granatum",f:"Litracee",c:"f",p:"Frutto (balausta)",sh:"melograno",col:["#c42d2d","#7a1818","#4f8f3a"],v:[83,77.9,1.7,1.2,18.7,13.7,4,236,10,12,.3,10.2,0,38],m:[10,12],o:["Buccia coriacea rossa, arilli rosso rubino","Leggero, fruttato","Dolce-acidulo, leggermente astringente","Arilli succosi con seme croccante","Pesante, buccia tesa, forma un po' angolosa"],k:"Intero in luogo fresco fino a un mese; arilli in frigorifero 5 giorni.",u:"Arilli su insalate e risotti, succo, sciroppo (granatina).",w:"Il succo può interferire con alcuni farmaci metabolizzati dal fegato: chiedere al medico.",wk:"Punica granatum"},
+{id:"susina",n:"Susina",s:"Prunus domestica",f:"Rosacee",c:"f",p:"Frutto (drupa)",sh:"prugna",col:["#6a3a8a","#3a1c4f","#4f8f3a"],v:[46,87.2,.7,.3,11.4,9.9,1.4,157,6,7,.17,9.5,17,5],m:[7,9],o:["Buccia viola, gialla o rossa con pruina; polpa gialla","Fruttato","Dolce con buccia acidula","Succosa","Leggermente cedevole, pruina presente"],k:"In frigorifero 3–5 giorni.",u:"Fresca, essiccata (prugna secca), confetture, crostate.",w:"Effetto lassativo per sorbitolo e fibra, più marcato nella prugna secca.",wk:"Prunus domestica"},
+{id:"cachi",n:"Cachi",s:"Diospyros kaki",f:"Ebenacee",c:"f",p:"Frutto (bacca)",sh:"cachi",col:["#f07a1e","#b84a0c","#4a5a2a"],v:[70,80.3,.6,.2,18.6,12.5,3.6,161,8,9,.15,7.5,81,8],m:[10,12],o:["Buccia arancione lucida, calice verde-bruno","Dolce, di miele e albicocca","Molto dolce; astringente se acerbo (tannini)","Gelatinosa nel cachi classico, soda nel cachi-mela","Molle al tatto, buccia traslucida"],k:"Matura a temperatura ambiente; maturo in frigorifero 2–3 giorni.",u:"Al cucchiaio, nei dolci, in mousse.",w:"Mangiato acerbo e in grandi quantità i tannini possono formare boli nello stomaco (fitobezoari).",wk:"Diospyros kaki"},
+{id:"avocado",n:"Avocado",s:"Persea americana",f:"Lauracee",c:"f",p:"Frutto (bacca)",sh:"avocado",col:["#c6d86a","#7a4a24","#2f4a1e"],v:[160,73.2,2,14.7,8.5,.7,6.7,485,12,29,.55,10,7,81],m:[10,4],o:["Buccia verde o nera rugosa (Hass), polpa verde-gialla","Delicato, di nocciola ed erba","Burroso, poco dolce","Cremosa e grassa","Cede alla pressione; il piccolo picciolo si stacca e sotto è verde"],k:"Matura a temperatura ambiente; maturo in frigorifero 2–3 giorni. Il limone ne frena l'imbrunimento.",u:"Guacamole, insalate, toast, sushi.",w:"Grassi soprattutto monoinsaturi (acido oleico). In Italia si coltiva in Sicilia e Calabria.",wk:"Persea americana"},
+{id:"pomodoro",n:"Pomodoro",s:"Solanum lycopersicum",f:"Solanacee",c:"v",p:"Ortaggio da frutto (bacca)",sh:"pomodoro",col:["#e2352a","#a01a14","#3f8a35"],v:[18,94.5,.9,.2,3.9,2.6,1.2,237,10,11,.27,13.7,42,15],m:[6,9],o:["Rosso brillante; anche giallo, verde o nero a seconda della varietà","Erbaceo, intenso al picciolo (foglia di pomodoro)","Dolce-acidulo, sapido","Polpa succosa e carnosa, gel attorno ai semi","Colore uniforme, profumo netto, leggera cedevolezza"],k:"A temperatura ambiente: il frigorifero sotto 12 °C ne spegne l'aroma.",u:"Crudo in insalata e bruschetta, salse, sughi, ripieno al forno.",w:"Parti verdi e frutti acerbi contengono solanina e tomatina. Il licopene si assorbe meglio dal pomodoro cotto con olio.",wk:"Solanum lycopersicum"},
+{id:"carota",n:"Carota",s:"Daucus carota subsp. sativus",f:"Apiacee",c:"v",p:"Radice",sh:"carota",col:["#f07a1a","#c4550c","#4f9a3a"],v:[41,88.3,.9,.2,9.6,4.7,2.8,320,33,12,.3,5.9,835,19],m:[1,12],o:["Arancione; esistono anche viola, gialle e bianche","Dolce, terroso, leggermente resinoso","Dolce","Croccante da cruda, tenera da cotta","Soda, colore vivo, ciuffo verde fresco se presente"],k:"In frigorifero 2–3 settimane, senza ciuffo.",u:"Cruda grattugiata, nel soffritto, al forno, torta di carote.",w:"Il beta-carotene si assorbe meglio da cotta e con un po' di grasso. Allergia crociata con betulla e sedano.",wk:"Daucus carota"},
+{id:"patata",n:"Patata",s:"Solanum tuberosum",f:"Solanacee",c:"v",p:"Tubero",sh:"patata",col:["#c9a064","#7a5a32","#4f8f3a"],v:[77,79.3,2,.1,17.5,.8,2.1,425,12,23,.81,19.7,0,15],m:[1,12],o:["Buccia gialla, rossa o viola; pasta bianca o gialla","Neutro, terroso","Delicato, amidaceo","Farinosa o soda a seconda della varietà e dell'uso","Soda, senza germogli né parti verdi"],k:"Al buio, al fresco e all'asciutto, lontano dalle cipolle; non in frigorifero.",u:"Lessa, al forno, fritta, purè, gnocchi.",w:"Non mangiarla cruda. Scartare parti verdi e germogli (solanina, tossica). Valori riferiti alla patata cruda.",wk:"Solanum tuberosum"},
+{id:"zucchina",n:"Zucchina",s:"Cucurbita pepo",f:"Cucurbitacee",c:"v",p:"Ortaggio da frutto (immaturo)",sh:"zucchina",col:["#3f8a35","#2a5a22","#e8d24a"],v:[17,94.8,1.2,.3,3.1,2.5,1,261,16,18,.37,17.9,10,24],m:[5,9],o:["Buccia verde scuro, chiaro o striato; polpa bianca","Erbaceo, delicato","Dolce e delicato","Tenera, croccante da cruda","Soda e lucida, meglio se piccola"],k:"In frigorifero 4–5 giorni.",u:"Cruda a carpaccio, grigliata, trifolata, in frittate e ripiena; i fiori fritti.",w:"Scartare le zucchine dal sapore molto amaro: possono contenere cucurbitacine tossiche.",wk:"Zucchina"},
+{id:"melanzana",n:"Melanzana",s:"Solanum melongena",f:"Solanacee",c:"v",p:"Ortaggio da frutto (bacca)",sh:"melanzana",col:["#4a1f5a","#2a0f35","#4f7a2a"],v:[25,92.3,1,.2,5.9,3.5,3,229,9,14,.23,2.2,1,22],m:[6,9],o:["Buccia viola scuro lucida (anche striata o bianca), polpa bianca","Lievemente erbaceo","Leggermente amarognolo","Spugnosa da cruda, cremosa da cotta","Buccia lucida e tesa, calice verde, peso pieno"],k:"In frigorifero 4–5 giorni.",u:"Parmigiana, caponata, grigliata, al funghetto.",w:"Non si mangia cruda (solanina). Assorbe molto olio in frittura.",wk:"Solanum melongena"},
+{id:"peperone",n:"Peperone",s:"Capsicum annuum",f:"Solanacee",c:"v",p:"Ortaggio da frutto (bacca)",sh:"peperone",col:["#d92b25","#9a1a14","#3f8a35"],v:[31,92.2,1,.3,6,4.2,2.1,211,7,12,.43,127.7,157,46],m:[6,9],o:["Rosso, giallo, arancio o verde (il verde è acerbo)","Erbaceo, dolce da maturo","Dolce; più amarognolo il verde","Croccante e carnoso","Lucido e sodo, picciolo verde"],k:"In frigorifero una settimana.",u:"Crudo, arrosto e spellato, peperonata, ripieno.",w:"Valori del peperone rosso: tra gli ortaggi più ricchi di vitamina C.",wk:"Capsicum annuum"},
+{id:"cipolla",n:"Cipolla",s:"Allium cepa",f:"Amarillidacee",c:"v",p:"Bulbo",sh:"cipolla",col:["#c88a3a","#8a5520","#4f8f3a"],v:[40,89.1,1.1,.1,9.3,4.2,1.7,146,23,10,.21,7.4,0,19],m:[1,12],o:["Tuniche dorate, rosse o bianche","Pungente da cruda (composti solforati), dolce da cotta","Piccante-dolce","Croccante e succosa","Bulbo sodo e asciutto, senza germogli"],k:"In luogo fresco, buio e ventilato, lontano dalle patate.",u:"Soffritti, crudo in insalata, agrodolce, al forno.",w:"Tossica per cani e gatti. Può dare gonfiore in chi soffre di colon irritabile (fruttani).",wk:"Allium cepa"},
+{id:"aglio",n:"Aglio",s:"Allium sativum",f:"Amarillidacee",c:"v",p:"Bulbo",sh:"aglio",col:["#f1ece0","#b9a98a","#6a8a3a"],v:[149,58.6,6.4,.5,33.1,1,2.1,401,181,25,1.7,31.2,0,3],m:[6,7],o:["Tuniche bianche o rosate, spicchi color avorio","Pungente e caratteristico (allicina, che si forma al taglio)","Piccante da crudo, dolce da cotto a lungo","Croccante","Testa soda e pesante, senza germogli verdi"],k:"In luogo asciutto e ventilato per mesi.",u:"Soffritti, aglio e olio, bruschetta, salse (pesto, aioli).",w:"Si consuma in pochi grammi: i valori per 100 g sovrastimano l'apporto reale. Può potenziare gli anticoagulanti.",wk:"Allium sativum"},
+{id:"lattuga",n:"Lattuga",s:"Lactuca sativa",f:"Asteracee",c:"v",p:"Foglia",sh:"lattuga",col:["#7cc14a","#4f9a3a","#2f6e2a"],v:[15,95,1.4,.2,2.9,.8,1.3,194,36,13,.86,9.2,370,38],m:[4,10],o:["Foglie verdi o rosse, a cespo aperto o a cappuccio","Fresco, erbaceo","Delicato, leggermente amarognolo nel torsolo","Croccante e acquosa","Foglie turgide, senza bordi scuri"],k:"In frigorifero 3–5 giorni, in un sacchetto con carta assorbente.",u:"Insalate, panini, saltata, vellutate.",w:"Valori della lattuga a foglia verde. Va lavata bene: si consuma cruda.",wk:"Lactuca sativa"},
+{id:"spinacio",n:"Spinacio",s:"Spinacia oleracea",f:"Amarantacee",c:"v",p:"Foglia",sh:"spinacio",col:["#2f7a2e","#1f5a22","#2f6e2a"],v:[23,91.4,2.9,.4,3.6,.4,2.2,558,99,79,2.71,28.1,469,194],m:[10,4],o:["Foglie verde scuro, lisce o bollose","Erbaceo, minerale","Leggermente amaro e metallico","Tenere da crude, si riducono molto in cottura","Foglie turgide e brillanti"],k:"In frigorifero 2–3 giorni.",u:"Crudi in insalata (novelli), saltati, nei ripieni, alla fiorentina.",w:"Ricchi di ossalati, che riducono l'assorbimento di ferro e calcio; sconsigliati a chi ha calcoli renali di ossalato. Molta vitamina K: chi assume anticoagulanti deve mantenere un consumo costante.",wk:"Spinacia oleracea"},
+{id:"broccolo",n:"Broccolo",s:"Brassica oleracea var. italica",f:"Brassicacee",c:"v",p:"Infiorescenza",sh:"broccolo",col:["#2f7a3a","#1f5a2a","#6aa64a"],v:[34,89.3,2.8,.4,6.6,1.7,2.6,316,47,21,.73,89.2,31,63],m:[10,4],o:["Cimette verde scuro, a volte violacee","Di cavolo, leggermente solforato","Erbaceo, lievemente amarognolo","Croccante, tenero da cotto","Cimette compatte, senza fiori gialli"],k:"In frigorifero 3–5 giorni.",u:"Al vapore, saltato con aglio e peperoncino, orecchiette alle cime di rapa (parente stretto).",w:"Molta vitamina K: costanza nel consumo per chi assume anticoagulanti. La cottura breve al vapore conserva meglio vitamina C e glucosinolati.",wk:"Broccolo"},
+{id:"cavolfiore",n:"Cavolfiore",s:"Brassica oleracea var. botrytis",f:"Brassicacee",c:"v",p:"Infiorescenza",sh:"cavolfiore",col:["#f3eedc","#d6ccaa","#4f8f3a"],v:[25,92.1,1.9,.3,5,1.9,2,299,22,15,.42,48.2,0,57],m:[10,4],o:["Corimbo bianco crema; esistono varietà viola, arancio e verdi (romanesco)","Solforato in cottura","Delicato, dolciastro","Compatto, croccante da crudo","Testa compatta, foglie verdi fresche"],k:"In frigorifero 5–7 giorni.",u:"Gratinato, in pastella, vellutate, arrostito intero.",w:"Può dare gonfiore intestinale.",wk:"Cavolfiore"},
+{id:"cetriolo",n:"Cetriolo",s:"Cucumis sativus",f:"Cucurbitacee",c:"v",p:"Ortaggio da frutto",sh:"cetriolo",col:["#3a7a2e","#2a5a22","#cfe39a"],v:[15,95.2,.7,.1,3.6,1.7,.5,147,16,13,.28,2.8,5,7],m:[5,9],o:["Buccia verde scura, polpa verde chiaro con semi","Fresco, acquoso","Delicato; a volte amaro vicino al picciolo","Croccante e acquoso","Sodo, senza parti molli o gialle"],k:"In frigorifero 5–7 giorni.",u:"Insalate, tzatziki, gazpacho, sottaceto.",w:"Può risultare poco digeribile per alcuni; l'amaro è dovuto a cucurbitacine.",wk:"Cucumis sativus"},
+{id:"sedano",n:"Sedano",s:"Apium graveolens var. dulce",f:"Apiacee",c:"v",p:"Picciolo (costa)",sh:"sedano",col:["#9bc95a","#6a9a3a","#4f8f3a"],v:[16,95.4,.7,.2,3,1.3,1.6,260,40,11,.2,3.1,22,36],m:[1,12],o:["Coste verde chiaro, interne quasi bianche","Aromatico, pungente","Sapido, leggermente amaro","Croccante e fibroso","Coste rigide che si spezzano con uno schiocco"],k:"In frigorifero, avvolto, fino a 2 settimane.",u:"Soffritto, pinzimonio, brodi, insalate.",w:"È uno dei 14 allergeni da dichiarare per legge in UE (anche il sedano rapa).",wk:"Apium graveolens"},
+{id:"finocchio",n:"Finocchio",s:"Foeniculum vulgare var. azoricum",f:"Apiacee",c:"v",p:"Guaine fogliari (grumolo)",sh:"finocchio",col:["#eef2dc","#c7d29a","#6aa64a"],v:[31,90.2,1.2,.2,7.3,3.9,3.1,414,49,17,.73,12,7,27],m:[10,4],o:["Grumolo bianco, foglie verdi piumose","Anisato (anetolo)","Dolce, anisato","Croccante e succoso","Bianco, sodo, senza macchie; il tondo è più tenero"],k:"In frigorifero una settimana.",u:"Crudo con arance, gratinato, brasato; le barbe per aromatizzare.",w:"Una delle fonti di fibra più croccanti e meno caloriche.",wk:"Foeniculum vulgare"},
+{id:"carciofo",n:"Carciofo",s:"Cynara cardunculus var. scolymus",f:"Asteracee",c:"v",p:"Infiorescenza (capolino)",sh:"carciofo",col:["#6a8a3a","#4a2f4f","#3f6a2a"],v:[47,84.9,3.3,.2,10.5,1,5.4,370,44,60,1.28,11.7,1,68],m:[11,5],o:["Brattee verdi o violette (Romanesco, Violetto, Spinoso sardo)","Erbaceo, vegetale","Amarognolo e leggermente dolce dopo (cinarina)","Cuore tenero, brattee esterne fibrose","Pesante, brattee chiuse e strette, gambo fresco"],k:"In frigorifero 4–5 giorni con il gambo in acqua; tagliato, in acqua e limone.",u:"Alla romana, alla giudia, fritti, crudi a carpaccio, risotti.",w:"Ricco di inulina: può dare gonfiore. Annerisce al taglio (ossidazione dei polifenoli).",wk:"Carciofo"},
+{id:"asparago",n:"Asparago",s:"Asparagus officinalis",f:"Asparagacee",c:"v",p:"Turione (germoglio)",sh:"asparago",col:["#6aa63a","#4a2f5a","#8ac14a"],v:[20,93.2,2.2,.1,3.9,1.9,2.1,202,24,14,2.14,5.6,38,52],m:[3,6],o:["Turioni verdi, bianchi (coltivati al buio) o violetti","Vegetale, sulfureo","Erbaceo, dolce-amarognolo","Tenero in punta, fibroso alla base","Punte chiuse e compatte, base non legnosa"],k:"In frigorifero 2–3 giorni, in piedi in un dito d'acqua.",u:"Al vapore, risotti, con uova (alla bismarck), gratinati.",w:"Conferiscono un odore caratteristico all'urina: innocuo.",wk:"Asparagus officinalis"},
+{id:"fagiolino",n:"Fagiolino",s:"Phaseolus vulgaris",f:"Fabacee",c:"v",p:"Legume fresco (baccello)",sh:"fagiolino",col:["#4f9a3a","#2f6e2a","#8ac14a"],v:[31,90.3,1.8,.2,7,3.3,2.7,211,37,25,1.03,12.2,35,33],m:[6,9],o:["Baccelli verdi, gialli (cornetti) o viola","Erbaceo","Dolce, vegetale","Croccante: si spezza con uno schiocco","Baccello turgido, semi interni piccoli"],k:"In frigorifero 3–5 giorni.",u:"Lessi in insalata, in umido col pomodoro, nella pasta al pesto alla genovese.",w:"Non mangiarli crudi: contengono lectine (fasina) che la cottura distrugge.",wk:"Phaseolus vulgaris"},
+{id:"pisello",n:"Pisello",s:"Pisum sativum",f:"Fabacee",c:"v",p:"Legume fresco (seme)",sh:"pisello",col:["#6ab33a","#3f8a2a","#a6d65a"],v:[81,78.9,5.4,.4,14.5,5.7,5.7,244,25,33,1.47,40,38,65],m:[4,6],o:["Semi verde brillante in baccello","Dolce, vegetale","Dolce (gli zuccheri calano in fretta dopo la raccolta)","Tenero","Baccello verde e lucido, semi che riempiono il baccello"],k:"Sgranati il giorno stesso; si surgelano molto bene.",u:"Risi e bisi, piselli al prosciutto, vellutate, sformati.",w:"Buona fonte di proteine vegetali.",wk:"Pisum sativum"},
+{id:"zucca",n:"Zucca",s:"Cucurbita maxima",f:"Cucurbitacee",c:"v",p:"Ortaggio da frutto (peponide)",sh:"zucca",col:["#ec8a26","#c4650f","#4f7a2a"],v:[26,91.6,1,.1,6.5,2.8,.5,340,21,12,.8,9,426,16],m:[9,12],o:["Buccia arancione, verde o grigia; polpa arancione intensa","Dolce, di castagna","Dolce","Soda da cruda, vellutata da cotta","Buccia dura, peduncolo secco, suono sordo"],k:"Intera in luogo fresco e asciutto per mesi; tagliata in frigorifero 4–5 giorni.",u:"Risotto, tortelli di zucca, vellutate, al forno.",w:"Valori di riferimento per la zucca tipo pumpkin; la delica e la mantovana sono più ricche di amido.",wk:"Cucurbita maxima"},
+{id:"cavolo",n:"Cavolo cappuccio",s:"Brassica oleracea var. capitata",f:"Brassicacee",c:"v",p:"Gemma (testa di foglie)",sh:"cavolo",col:["#a9cf7a","#7aa64f","#5f8f3a"],v:[25,92.2,1.3,.1,5.8,3.2,2.5,170,40,12,.47,36.6,5,43],m:[10,3],o:["Testa compatta verde chiaro (bianco) o rosso-violacea","Di cavolo, solforato in cottura","Dolce-amarognolo","Croccante da crudo","Testa pesante e compatta, foglie esterne fresche"],k:"In frigorifero fino a 2 settimane.",u:"Crauti, insalata coleslaw, involtini, minestre.",w:"Può dare gonfiore. Il rosso cambia colore con l'acidità (antociani).",wk:"Cavolo cappuccio"},
+{id:"barbabietola",n:"Barbabietola rossa",s:"Beta vulgaris var. conditiva",f:"Amarantacee",c:"v",p:"Radice",sh:"barbabietola",col:["#8a1a3a","#5a0f25","#4f8f3a"],v:[43,87.6,1.6,.2,9.6,6.8,2.8,325,16,23,.8,4.9,2,109],m:[6,10],o:["Rosso porpora intenso (betanine), anche gialla o a cerchi (Chioggia)","Terroso (geosmina)","Dolce e terroso","Soda da cruda, tenera da cotta","Soda, buccia liscia, foglie fresche"],k:"In frigorifero 2–3 settimane senza foglie.",u:"Lessa o al forno in insalata, cruda grattugiata, risotti, succhi.",w:"Può colorare di rosso urina e feci: innocuo. Ricca di nitrati e ossalati.",wk:"Beta vulgaris"},
+{id:"rucola",n:"Rucola",s:"Eruca vesicaria",f:"Brassicacee",c:"v",p:"Foglia",sh:"rucola",col:["#3f8a2e","#2a6a22","#2f6e2a"],v:[25,91.7,2.6,.7,3.7,2.1,1.6,369,160,47,1.46,15,119,97],m:[4,10],o:["Foglie verde scuro lobate","Pungente, di senape","Piccante e amarognolo","Tenera","Foglie turgide, senza ingiallimenti"],k:"In frigorifero 2–3 giorni.",u:"Insalate, su pizza e bresaola, pesto di rucola.",w:"Ricca di calcio e di nitrati. Molta vitamina K.",wk:"Eruca vesicaria"},
+{id:"porro",n:"Porro",s:"Allium ampeloprasum var. porrum",f:"Amarillidacee",c:"v",p:"Fusto (guaine fogliari)",sh:"porro",col:["#eef2dc","#4f8f3a","#2f6e2a"],v:[61,83,1.5,.3,14.2,3.9,1.8,180,59,28,2.1,12,83,64],m:[9,3],o:["Fusto bianco che sfuma nel verde delle foglie","Di cipolla, più delicato","Dolce","Tenero da cotto","Parte bianca lunga e soda, foglie verdi brillanti"],k:"In frigorifero 1–2 settimane.",u:"Vellutate (vichyssoise), torte salate, brasato, al posto della cipolla.",w:"La terra si annida tra le guaine: lavarlo aperto a metà.",wk:"Porro"},
+{id:"ravanello",n:"Ravanello",s:"Raphanus sativus",f:"Brassicacee",c:"v",p:"Radice (ipocotile)",sh:"ravanello",col:["#d8284a","#f6f0f0","#4f8f3a"],v:[16,95.3,.7,.1,3.4,1.9,1.6,233,25,10,.34,14.8,0,25],m:[3,6],o:["Rosso fuori, bianco dentro; anche lungo bianco-rosso","Pungente","Piccante, rinfrescante","Croccante","Sodo, foglie fresche"],k:"In frigorifero una settimana senza foglie.",u:"Crudo in insalata, con burro e sale, sottaceto; le foglie in minestre.",w:"Il piccante (isotiocianati) può irritare stomaci sensibili.",wk:"Raphanus sativus"}
+];
+const NUT=[["Calorie","kcal"],["Acqua","g"],["Proteine","g"],["Grassi","g"],["Carboidrati","g"],["di cui zuccheri","g"],["Fibra","g"],["Potassio","mg",2000],["Calcio","mg",800],["Magnesio","mg",375],["Ferro","mg",14],["Vitamina C","mg",80],["Vitamina A","µg",800],["Folati","µg",200]];
+const MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=x=>x>=100?Math.round(x).toString():x>=10?(Math.round(x*10)/10).toString().replace(".",","):(Math.round(x*100)/100).toString().replace(".",",");
+const inSeason=(d,mo)=>{if(!d.m)return false;const[a,b]=d.m;return a<=b?mo>=a&&mo<=b:mo>=a||mo<=b};
+const pct=(d,i)=>i===6?d.v[6]/25*100:NUT[i][2]?d.v[i]/NUT[i][2]*100:0;
+const lc=s=>s[0].toLowerCase()+s.slice(1);const claims=d=>{const r=[];[11,12,13,7,8,9,10].forEach(i=>{const p=pct(d,i);if(p>=30)r.push(["Ricco di "+lc(NUT[i][0]),1]);else if(p>=15)r.push(["Fonte di "+lc(NUT[i][0]),0])});if(d.v[6]>=6)r.push(["Ricco di fibra",1]);else if(d.v[6]>=3)r.push(["Fonte di fibra",0]);return r};
+const tint=c=>`color-mix(in srgb, ${c} 18%, var(--bg))`;
+
+// ---- illustrazioni stilizzate (viewBox 100x100) ----
+const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`;
+const C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const E=(x,y,rx,ry,f,e="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+const S=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const HL=(x=38,y=40,rx=7,ry=12)=>E(x,y,rx,ry,"#fff",`opacity=".32" transform="rotate(-28 ${x} ${y})"`);
+const LEAF=(c,x=56,y=20)=>P(`M${x} ${y} Q${x+12} ${y-14} ${x+24} ${y-6} Q${x+12} ${y+6} ${x} ${y}Z`,c);
+const range=n=>[...Array(n).keys()];
+const SH={
+mela:([a,b,c])=>P("M50 30C35 18 14 26 16 52C18 76 36 90 50 84C64 90 82 76 84 52C86 26 65 18 50 30Z",a)+S("M50 30Q51 20 55 12",b,3.5)+LEAF(c,54,20)+HL(),
+pera:([a,b,c])=>P("M50 16C43 16 42 28 40 38C29 50 22 62 26 76C30 90 44 93 50 93C56 93 70 90 74 76C78 62 71 50 60 38C58 28 57 16 50 16Z",a)+S("M50 17Q50 9 54 5",b,3.5)+LEAF(c,52,12)+HL(40,62,7,12),
+agrume:([a,b,c])=>C(50,56,34,a)+range(14).map(i=>C(30+(i*37)%42,34+(i*23)%44,1.3,b,'opacity=".35"')).join("")+LEAF(c,50,22)+HL(38,44),
+limone:([a,b,c])=>P("M8 54Q12 46 20 44C30 24 70 24 80 44Q88 46 92 54Q88 62 80 64C70 84 30 84 20 64Q12 62 8 54Z",a)+range(10).map(i=>C(28+(i*29)%46,40+(i*17)%28,1.2,b,'opacity=".4"')).join("")+LEAF(c,48,30)+HL(36,46,6,10),
+mandarino:([a,b,c])=>E(50,58,36,29,a)+range(12).map(i=>C(26+(i*37)%48,40+(i*23)%34,1.2,b,'opacity=".35"')).join("")+C(50,30,3,b)+LEAF(c,50,28)+HL(36,48,6,10),
+banana:([a,b])=>P("M18 22L27 20C29 50 52 68 86 64L88 71C80 80 58 84 42 76C26 68 16 48 18 22Z",a)+S("M24 26C28 52 50 70 84 68",b,1.5)+P("M17 18L28 16L27 22L18 23Z",b)+C(87,68,3,b),
+fragola:([a,b,c])=>P("M50 92C28 82 14 60 18 42C21 30 36 28 50 32C64 28 79 30 82 42C86 60 72 82 50 92Z",a)+range(16).map(i=>E(28+(i*31)%46,44+(i*19)%36,1.4,2.2,b)).join("")+P("M50 36L34 26L46 28L38 16L50 26L62 16L54 28L66 26Z",c)+S("M50 26L50 12",c,3)+HL(36,48,5,9),
+grappolo:([a,b,c])=>S("M50 22Q52 10 60 6",c,3.5)+LEAF(c,52,14)+[[28,32],[50,30],[72,32],[39,50],[61,50],[50,68],[39,84-0]].slice(0,6).map(([x,y])=>C(x,y,12,a)+C(x-4,y-4,3,"#fff",'opacity=".3"')).join("")+C(50,84,10,a),
+bacche:([a,b,c])=>[[34,62,17],[64,58,18],[48,34,15]].map(([x,y,r])=>C(x,y,r,a)+P(`M${x-5} ${y-r+3}L${x} ${y-r+8}L${x+5} ${y-r+3}`,b)+C(x-6,y-6,4,"#fff",'opacity=".25"')).join("")+LEAF(c,60,26),
+kiwi:([a,b,c])=>C(50,52,38,b)+C(50,52,34,a)+E(50,52,11,9,c)+range(22).map(i=>{const t=i/22*Math.PI*2;return E((50+Math.cos(t)*17).toFixed(1),(52+Math.sin(t)*15).toFixed(1),1.4,2.6,"#222",`transform="rotate(${(t*57.3+90).toFixed(0)} ${(50+Math.cos(t)*17).toFixed(1)} ${(52+Math.sin(t)*15).toFixed(1)})"`)}).join(""),
+drupa:([a,b,c])=>P("M50 24C24 22 14 44 17 60C21 82 40 92 50 89C60 92 79 82 83 60C86 44 76 22 50 24Z",a)+P("M54 30C76 32 82 56 74 74C82 54 74 36 54 30Z",b,'opacity=".45"')+S("M50 26Q42 52 50 86",b,1.5)+LEAF(c,50,24)+HL(34,46),
+prugna:([a,b,c])=>E(50,58,30,34,a)+S("M54 26Q62 56 52 90",b,1.8)+E(50,58,30,34,"#fff",'opacity=".08"')+S("M50 25Q52 16 58 12",c,3)+HL(38,46,6,12),
+ciliegia:([a,b,c])=>S("M34 66Q40 30 56 14",b,2.5)+S("M66 70Q64 34 56 14",b,2.5)+LEAF(c,56,14)+C(34,68,17,a)+C(66,72,17,a)+C(28,62,4,"#fff",'opacity=".35"')+C(60,66,4,"#fff",'opacity=".35"'),
+anguria:([a,b,c])=>P("M8 36A42 42 0 0 0 92 36Z",b)+P("M13 36A37 37 0 0 0 87 36Z",c)+P("M17 36A33 33 0 0 0 83 36Z",a)+range(9).map(i=>E(30+(i*19)%42,44+(i*13)%18,1.8,3,"#1a1a1a")).join(""),
+melone:([a,b,c])=>C(50,54,36,a)+range(7).map(i=>S(`M${22+i*9} 26Q${30+i*7} 54 ${22+i*9} 84`,b,1.2)).join("")+range(6).map(i=>S(`M16 ${34+i*8}Q50 ${42+i*8} 84 ${34+i*8}`,b,1.2)).join("")+S("M50 18L50 10",c,4),
+fico:([a,b,c])=>P("M50 14C46 30 22 46 22 66C22 84 38 93 50 93C62 93 78 84 78 66C78 46 54 30 50 14Z",a)+S("M50 14L50 6",c,4)+P("M56 30C70 46 74 66 66 82C78 66 72 44 56 30Z",b,'opacity=".5"')+HL(36,62,6,11),
+ananas:([a,b,c])=>P("M50 34L34 6L46 24L42 2L50 22L58 2L54 24L66 6Z",c)+P("M50 36L24 20L44 34Z",c)+P("M50 36L76 20L56 34Z",c)+E(50,64,26,30,a)+range(6).map(i=>S(`M${28+i*9} 38L${72-i*0} ${54+i*7}`,b,1.2)).join("")+range(6).map(i=>S(`M${72-i*9} 38L28 ${54+i*7}`,b,1.2)).join(""),
+lampone:([a,b,c])=>[[5,30],[6,40],[6,50],[5,60],[4,70],[3,80]].map(([n,y],r)=>range(n).map(i=>C(50+(i-(n-1)/2)*(12-r*.6),y,6.5,i%2?a:b)+C(48+(i-(n-1)/2)*(12-r*.6),y-2,1.6,"#fff",'opacity=".4"')).join("")).join("")+P("M50 24L36 18L46 20L50 10L54 20L64 18Z",c),
+melograno:([a,b,c])=>C(50,58,34,a)+P("M40 28L42 16L46 23L50 14L54 23L58 16L60 28Z",b)+P("M60 34C78 42 82 64 72 80C84 62 76 40 60 34Z",b,'opacity=".4"')+HL(36,50),
+cachi:([a,b,c])=>E(50,60,36,30,a)+P("M50 34L30 28L42 36L36 46L50 38L64 46L58 36L70 28Z",c)+S("M50 34L50 24",c,4)+HL(34,54,6,10),
+avocado:([a,b,c])=>P("M50 10C40 10 36 26 32 40C20 54 18 72 26 84C34 96 66 96 74 84C82 72 80 54 68 40C64 26 60 10 50 10Z",c)+P("M50 16C43 16 40 30 37 42C27 55 25 71 31 81C38 91 62 91 69 81C75 71 73 55 63 42C60 30 57 16 50 16Z",a)+C(50,66,14,b)+C(46,62,4,"#fff",'opacity=".25"'),
+pomodoro:([a,b,c])=>P("M50 30C26 28 13 44 16 62C19 80 36 88 50 86C64 88 81 80 84 62C87 44 74 28 50 30Z",a)+P("M50 32L36 24L46 30L40 20L50 28L60 20L54 30L64 24Z",c)+S("M50 28L50 18",c,3)+S("M36 40Q30 56 34 74",b,1.4)+S("M64 40Q70 56 66 74",b,1.4)+HL(34,46,6,10),
+carota:([a,b,c])=>S("M50 30Q40 16 34 4",c,4)+S("M50 30Q50 14 52 2",c,4)+S("M50 30Q60 16 68 6",c,4)+P("M38 30Q50 26 62 30Q60 62 50 96Q40 62 38 30Z",a)+[40,52,64,76].map(y=>S(`M${42+(y-30)*.15} ${y}L${48+(y-30)*.05} ${y}`,b,1.6)).join("")+[46,58,70].map(y=>S(`M${53} ${y}L${58-(y-30)*.13} ${y}`,b,1.6)).join(""),
+patata:([a,b])=>P("M20 50C20 30 42 24 58 28C78 32 88 46 84 64C80 80 58 86 42 82C26 78 20 66 20 50Z",a)+[[34,42],[60,40],[70,64],[44,70],[54,56]].map(([x,y])=>E(x,y,2.4,1.4,b)).join("")+HL(36,42,6,10),
+zucchina:([a,b,c])=>P("M10 64C10 50 30 40 54 38C76 36 90 42 90 52C90 62 76 70 54 70C30 72 10 76 10 64Z",a)+[44,52,60].map(y=>S(`M20 ${y+8}Q54 ${y-4} 86 ${y-4}`,b,1.3)).join("")+P("M86 44L96 42L96 54L88 56Z",c)+C(12,64,4,c),
+cetriolo:([a,b,c])=>P("M10 64C10 50 30 40 54 38C76 36 90 42 90 52C90 62 76 70 54 70C30 72 10 76 10 64Z",a)+range(12).map(i=>C(20+i*6,50+(i%3)*6,1.2,c)).join("")+S("M90 50L97 46",b,3),
+melanzana:([a,b,c])=>P("M26 38C10 52 16 82 40 86C64 90 88 78 88 58C88 44 72 40 58 38C44 36 34 30 26 38Z",a)+P("M16 26L30 34L24 48L36 38L44 44L40 32L28 24Z",c)+S("M22 28L10 20",c,4)+HL(54,52,6,14),
+peperone:([a,b,c])=>P("M30 30C17 34 17 56 23 72C28 87 40 89 50 85C60 89 72 87 77 72C83 56 83 34 70 30C62 26 56 30 50 30C44 30 38 26 30 30Z",a)+S("M50 32Q46 60 50 84",b,1.6)+S("M36 32Q30 56 38 82",b,1.2)+S("M64 32Q70 56 62 82",b,1.2)+P("M42 30Q50 22 58 30Z",c)+S("M50 26Q50 14 58 10",c,4)+HL(30,46,5,10),
+cipolla:([a,b,c])=>S("M50 16Q48 6 44 2",c,3)+P("M50 14C52 28 82 44 82 64C82 82 66 90 50 90C34 90 18 82 18 64C18 44 48 28 50 14Z",a)+S("M50 18Q34 50 40 88",b,1.3)+S("M50 18Q66 50 60 88",b,1.3)+S("M50 18Q22 52 28 84",b,1)+S("M50 18Q78 52 72 84",b,1)+S("M44 92L40 98M50 92L50 98M56 92L60 98",b,1.5)+HL(34,56,6,12),
+aglio:([a,b,c])=>P("M50 12C52 30 84 42 84 64C84 82 66 90 50 90C34 90 16 82 16 64C16 42 48 30 50 12Z",a)+S("M50 16Q38 50 42 88",b,1.6)+S("M50 16Q62 50 58 88",b,1.6)+S("M50 16Q24 50 28 84",b,1.4)+S("M50 16Q76 50 72 84",b,1.4)+S("M42 92L38 98M50 92L50 98M58 92L62 98",b,1.5),
+lattuga:([a,b,c])=>'<g transform="translate(10 14) scale(.8)">'+[-60,-30,0,30,60].map((r,i)=>P("M50 88C26 70 24 30 50 10C76 30 74 70 50 88Z",i%2?b:a,`transform="rotate(${r} 50 88)"`)+S("M50 86L50 20",'#fff',1.2).replace('fill="none"',`fill="none" opacity=".5" transform="rotate(${r} 50 88)"`)).join("")+E(50,84,14,8,c)+"</g>",
+spinacio:([a,b,c])=>'<g transform="translate(9 14) scale(.82)">'+[-40,-14,14,40].map((r,i)=>P("M50 92L50 62C34 56 28 30 46 16C60 10 72 28 66 50C62 58 56 62 50 62Z",i%2?b:a,`transform="rotate(${r} 50 92)"`)+S("M50 90L50 26",'#fff',1).replace('fill="none"',`fill="none" opacity=".45" transform="rotate(${r} 50 92)"`)).join("")+"</g>",
+rucola:([a,b,c])=>[-30,0,30].map((r,i)=>P("M50 94L50 70C40 70 36 62 42 58C34 56 32 46 40 44C34 38 36 28 44 30C42 20 50 10 54 16C60 12 64 22 60 28C68 28 68 38 62 40C70 44 66 54 58 54C64 60 60 70 50 70Z",i%2?b:a,`transform="rotate(${r} 50 94)"`)).join(""),
+broccolo:([a,b,c])=>P("M40 94L44 58L56 58L60 94Z",c)+S("M50 60L36 46M50 60L64 46",c,5)+[[34,40,14],[50,30,16],[66,40,14],[42,52,12],[58,52,12]].map(([x,y,r])=>C(x,y,r,a)+range(5).map(i=>C(x-r/2+(i*7)%r,y-r/2+(i*5)%r,2.2,b)).join("")).join(""),
+cavolfiore:([a,b,c])=>P("M8 60C20 40 36 50 50 66C30 80 14 76 8 60Z",c)+P("M92 60C80 40 64 50 50 66C70 80 86 76 92 60Z",c)+P("M30 82Q50 96 70 82L50 70Z",c)+[[34,42,14],[50,34,16],[66,42,14],[40,56,13],[60,56,13],[50,48,12]].map(([x,y,r])=>C(x,y,r,a)+C(x-3,y-3,r*.35,b,'opacity=".5"')).join(""),
+sedano:([a,b,c])=>[30,42,54,66].map((x,i)=>P(`M${x} 94L${x+2} 34Q${x+6} 30 ${x+10} 34L${x+12} 94Z`,i%2?b:a)).join("")+[34,48,60,72].map(x=>P(`M${x} 34C${x-10} 20 ${x-4} 8 ${x+2} 10C${x+10} 6 ${x+12} 20 ${x} 34Z`,c)).join(""),
+finocchio:([a,b,c])=>[36,46,54,64].map(x=>S(`M${x} 46L${x+(x-50)*.6} 14`,b,5)).join("")+[[22,12],[42,8],[60,8],[78,12]].map(([x,y])=>S(`M${x-6} ${y}l6 6l6 -6M${x} ${y+6}l0 -6`,c,1.6)).join("")+P("M50 40C26 40 16 62 22 78C28 92 72 92 78 78C84 62 74 40 50 40Z",a)+S("M50 42Q40 64 46 88",b,1.4)+S("M50 42Q60 64 54 88",b,1.4),
+carciofo:([a,b,c])=>S("M50 80L50 98",c,6)+[[0,0,24,28],[-12,-2,16,26],[12,-2,16,26],[0,-10,14,24]].map(()=>"").join("")+range(4).map(r=>range(5-r).map(i=>{const x=50+(i-(4-r)/2)*12,y=76-r*14;return P(`M${x} ${y}C${x-10} ${y-4} ${x-10} ${y-18} ${x} ${y-24}C${x+10} ${y-18} ${x+10} ${y-4} ${x} ${y}Z`,(i+r)%2?a:c)+P(`M${x} ${y-24}C${x-4} ${y-20} ${x+4} ${y-20} ${x} ${y-24}Z`,b)+P(`M${x-4} ${y-16}C${x-2} ${y-22} ${x+2} ${y-22} ${x+4} ${y-16}Z`,b,'opacity=".6"')}).join("")).join(""),
+asparago:([a,b,c])=>[34,48,62].map((x,i)=>P(`M${x} 96L${x+1} 26Q${x+4} 14 ${x+7} 26L${x+8} 96Z`,i%2?c:a)+P(`M${x+1} 30Q${x+4} 12 ${x+7} 30Q${x+4} 24 ${x+1} 30Z`,b)+[44,60,76].map(y=>S(`M${x+1} ${y}l-3 -5`,b,1.4)).join("")).join("")+P("M28 70L72 70L72 78L28 78Z",b,'opacity=".7"'),
+fagiolino:([a,b,c])=>[[-10,0],[0,8],[10,-6]].map(([r,dy],i)=>P(`M14 ${54+dy}C30 ${40+dy} 70 ${38+dy} 90 ${44+dy}C70 ${48+dy} 34 ${56+dy} 14 ${60+dy}Z`,i===1?b:a,`transform="rotate(${r} 50 50)"`)).join("")+C(14,57,3,c),
+pisello:([a,b,c])=>P("M8 60C26 34 70 28 92 38C82 58 40 72 8 60Z",b)+P("M14 58C30 42 66 36 86 42C74 54 42 64 14 58Z",c)+[26,40,54,68].map((x,i)=>C(x,52-i*2.5,7,a)+C(x-2,50-i*2.5,2,"#fff",'opacity=".4"')).join("")+S("M92 38L98 32",b,3),
+zucca:([a,b,c])=>[[50,58,16],[34,58,16],[66,58,16],[22,60,12],[78,60,12]].sort((p,q)=>q[2]-p[2]).reverse().map(([x,y,rx],i)=>E(x,y,rx,30,i%2?b:a)).join("")+E(50,58,16,30,a)+P("M46 30L48 14Q54 10 56 16L54 30Z",c)+HL(44,52,4,12),
+cavolo:([a,b,c])=>P("M8 66C10 40 30 28 44 40C30 52 30 70 40 84C24 86 10 80 8 66Z",c)+P("M92 66C90 40 70 28 56 40C70 52 70 70 60 84C76 86 90 80 92 66Z",c)+C(50,58,30,a)+S("M50 32Q40 58 50 86",b,1.6)+S("M50 40Q30 54 26 70",b,1.2)+S("M50 40Q70 54 74 70",b,1.2)+HL(38,48,6,10),
+barbabietola:([a,b,c])=>S("M44 40Q30 18 22 8",b,3)+P("M22 8C10 12 12 30 30 30C30 20 28 12 22 8Z",c)+S("M50 38L50 6",b,3)+P("M50 6C40 8 42 26 50 30C58 26 60 8 50 6Z",c)+S("M56 40Q70 18 78 8",b,3)+P("M78 8C90 12 88 30 70 30C70 20 72 12 78 8Z",c)+C(50,62,26,a)+S("M50 88Q52 94 48 99",a,2.5)+HL(38,54,5,9),
+ravanello:([a,b,c])=>S("M46 44Q36 22 28 10",c,3)+P("M28 10C14 14 18 34 36 32C36 22 34 14 28 10Z",c)+S("M54 44Q64 22 72 10",c,3)+P("M72 10C86 14 82 34 64 32C64 22 66 14 72 10Z",c)+C(50,64,22,a)+P("M38 78C44 88 56 88 62 78C58 84 42 84 38 78Z",b)+S("M50 86L50 98",b,2)+HL(40,58,4,8),
+porro:([a,b,c])=>P("M42 96L42 44L58 44L58 96Z",a)+S("M44 92L40 98M50 94L50 99M56 92L60 98",'#b9a98a',1.4)+P("M42 46L30 4L46 40Z",c)+P("M58 46L70 4L54 40Z",c)+P("M44 46L50 2L56 46Z",b)+P("M42 44L58 44L58 54L42 54Z",b,'opacity=".35"')
+};
+const art=(d,cls="")=>{const f=SH[d.sh];return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(d.n)}" class="${cls}">${E(50,95,30,3.5,"#000",'opacity=".12"')}${f?f(d.col):C(50,52,34,d.col[0])}</svg>`};
+
+// ---- stato ----
+const st={c:"",q:"",now:false,fam:"",rich:"",sort:"n",cmp:[]};
+try{st.cmp=JSON.parse(localStorage.getItem("afv-cmp")||"[]").filter(id=>D.some(d=>d.id===id))}catch(e){}
+const save=()=>{try{localStorage.setItem("afv-cmp",JSON.stringify(st.cmp))}catch(e){}};
+const mo=new Date().getMonth()+1;
+const fams=[...new Set(D.map(d=>d.f))].sort((a,b)=>a.localeCompare(b,"it"));
+$("#fam").innerHTML='<option value="">Tutte le famiglie</option>'+fams.map(f=>`<option>${esc(f)}</option>`).join("");
+
+function list(){
+  const q=st.q.trim().toLowerCase();
+  let r=D.filter(d=>(!st.c||d.c===st.c)&&(!q||d.n.toLowerCase().includes(q)||d.s.toLowerCase().includes(q))&&(!st.now||inSeason(d,mo))&&(!st.fam||d.f===st.fam));
+  if(st.rich!==""){const i=+st.rich;r=r.filter(d=>i===6?d.v[6]>=3:pct(d,i)>=15).sort((a,b)=>b.v[i]-a.v[i])}
+  else if(st.sort==="n")r.sort((a,b)=>a.n.localeCompare(b.n,"it"));
+  else{const desc=st.sort[0]==="-";r.sort((a,b)=>desc?b.v[0]-a.v[0]:a.v[0]-b.v[0])}
+  $("#count").textContent=r.length+(r.length===1?" alimento":" alimenti");
+  $("#grid").innerHTML=r.length?r.map(d=>`<button class="tile" data-id="${d.id}"><div class="pic" style="background:${tint(d.col[0])}">${art(d)}</div><b>${esc(d.n)}</b><small>${d.v[0]} kcal · ${esc(d.f)}</small></button>`).join(""):'<p class="empty">Nessun alimento corrisponde ai filtri.</p>';
+}
+
+function detail(d){
+  const inC=st.cmp.includes(d.id);
+  const macro=[0,1,2,3,4,5,6].map(i=>`<div class="m"><span>${NUT[i][0]}</span><strong>${fmt(d.v[i])} ${NUT[i][1]}</strong></div>`).join("");
+  const bars=[11,12,13,7,8,9,10,6].map(i=>{const p=pct(d,i);return `<div class="bar"><span>${NUT[i][0]}</span><div class="t"><i class="${p>=30?"hi":""}" style="width:${Math.min(100,p).toFixed(1)}%"></i></div><span class="v">${fmt(d.v[i])} ${NUT[i][1]} · ${Math.round(p)}%</span></div>`}).join("");
+  const cal=d.m?MESI.map((m,i)=>`<div class="${inSeason(d,i+1)?"on":""}">${m}</div>`).join(""):"";
+  const L=["Colore","Aroma","Sapore","Consistenza","Come riconoscerlo maturo"];
+  $("#vw").innerHTML=`
+  <button class="back" id="back">← Tutti gli alimenti</button>
+  <div class="hero"><div class="pic" style="background:${tint(d.col[0])}">${art(d)}</div>
+  <div><h2>${esc(d.n)}</h2><p class="sci">${esc(d.s)}</p>
+  <div class="tags"><span class="tag">${d.c==="f"?"Frutta":"Verdura e ortaggi"}</span><span class="tag">${esc(d.f)}</span><span class="tag">${esc(d.p)}</span>${d.m&&inSeason(d,mo)?'<span class="tag hot">Di stagione ora</span>':""}</div>
+  <div class="tags">${claims(d).map(([t,h])=>`<span class="tag${h?" hot":""}">${esc(t)}</span>`).join("")}</div>
+  <button class="btn${inC?" on":""}" id="addC">${inC?"✓ Nel confronto":"+ Aggiungi al confronto"}</button></div></div>
+  <div class="sec"><h3>Foto</h3><div id="gal" data-id="${d.id}"><p class="phmsg">Caricamento foto da Wikimedia Commons…</p></div><p class="note">Foto da Wikimedia Commons: prima l'immagine scelta su Wikidata, poi quelle premiate da Commons per qualità. Tocca una foto per ingrandirla.</p></div>
+  <div class="sec"><h3>Valori nutrizionali</h3><p class="note">Per 100 g di parte edibile, crudo.</p><div class="macros">${macro}</div></div>
+  <div class="sec"><h3>Vitamine, minerali e fibra</h3><p class="note">Quantità per 100 g e percentuale del valore di riferimento giornaliero. In rosso dal 30% in su.</p><div class="bars">${bars}</div></div>
+  <div class="sec"><h3>Profilo organolettico</h3><dl class="org">${d.o.map((t,i)=>`<dt>${L[i]}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>
+  <div class="sec"><h3>Stagionalità in Italia</h3>${d.m?`<div class="cal">${cal}</div>`:`<p>Prodotto d'importazione, disponibile tutto l'anno.</p>`}</div>
+  <div class="sec cols"><div class="box"><h4>Conservazione</h4>${esc(d.k)}</div><div class="box"><h4>In cucina</h4>${esc(d.u)}</div><div class="box warn"><h4>Avvertenze</h4>${esc(d.w)}</div></div>
+  <p class="note sec">Fonti: CREA, Tabelle di composizione degli alimenti; USDA FoodData Central. Le informazioni non sostituiscono il parere di medico o dietista.</p>`;
+  $("#back").onclick=()=>{location.hash=""};
+  $("#addC").onclick=()=>{toggle(d.id);detail(d)};
+  showPhotos(d);
+}
+
+/* ---------- foto reali (Wikidata + Wikimedia Commons), come nell'Atlante dei funghi ---------- */
+const PHV=1,MAXPH=6;
+const BADPH=/(map\b|mappa|distribution|distribuz|verbreitung|stamp|briefmarke|francobollo|herbar|exsiccat|drawing|disegno|illustr|plate|planche|tafel|l[aá]mina|k[öo]hler|atlas|icon|logo|diagram|chart|nutrition|\.svg|\.tiff?$|\.gif$|blossom|bl[üu]te|fioritura|seedling|pest|disease|insect|larva)/i;
+const strip=v=>(v&&v.value?String(v.value):"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+const fname=u=>decodeURIComponent(String(u).split("/").pop()).replace(/_/g," ");
+async function getJ(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+const PHCACHE={};
+async function photos(d){
+ if(PHCACHE[d.id])return PHCACHE[d.id];
+ const key="ph"+PHV+"-"+d.id;
+ try{const c=JSON.parse(localStorage.getItem(key)||"null");if(Array.isArray(c)&&c.length)return PHCACHE[d.id]=c}catch(e){}
+ const taxon=d.s.replace(/ (var|subsp)\. .*/,"");
+ // l'alimento (es. "Mela", il frutto) e la specie botanica (Malus domestica)
+ const q=`SELECT ?img ?cat ?k WHERE { { ?t wdt:P225 ${JSON.stringify(taxon)} . BIND("t" AS ?k) } UNION { ?t rdfs:label ${JSON.stringify(d.n)}@it . ?t wdt:P373 [] . BIND("f" AS ?k) } OPTIONAL{?t wdt:P18 ?img} OPTIONAL{?t wdt:P373 ?cat} }`;
+ const pf=new Set(),pt=new Set(),cats=[];
+ try{const w=await getJ("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q));for(const b of w.results.bindings){const f=b.k&&b.k.value==="f";if(b.img)(f?pf:pt).add(fname(b.img.value));if(b.cat&&!cats.includes(b.cat.value)){if(f)cats.unshift(b.cat.value);else cats.push(b.cat.value)}}}catch(e){}
+ if(!cats.includes(taxon))cats.push(taxon);
+ const API="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo|categories&iiprop=url|extmetadata|size|mime&iiurlwidth=640&cllimit=max";
+ const files=new Map();
+ const add=(pages,base)=>{for(const p of Object.values(pages||{})){const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/image\/(jpeg|png|webp)/.test(ii.mime||"")||(ii.width||0)<500||BADPH.test(p.title||""))continue;
+  const t=String(p.title).replace(/^File:/,""),cs=(p.categories||[]).map(c=>c.title).join("|"),m=ii.extmetadata||{};
+  let sc=base;if(pf.has(t))sc+=12;if(pt.has(t))sc+=8;if(/Valued images/i.test(cs))sc+=4;if(/Quality images/i.test(cs))sc+=3;if(/Featured pictures/i.test(cs))sc+=3;sc+=Math.min(1.5,(ii.width||0)/2500);
+  const lic=strip(m.LicenseShortName);if(!lic)continue;
+  const o={t,sc,th:ii.thumburl||ii.url,w:ii.width,url:ii.url,page:ii.descriptionurl,a:strip(m.Artist)||"Autore indicato sulla pagina del file",l:lic,lu:m.LicenseUrl?strip(m.LicenseUrl):""};
+  const old=files.get(t);if(!old||old.sc<sc)files.set(t,o)}};
+ for(const [i,c] of cats.slice(0,4).entries()){try{const r=await getJ(API+"&generator=categorymembers&gcmtype=file&gcmlimit=80&gcmtitle="+encodeURIComponent("Category:"+c));add(r.query&&r.query.pages,i===0?3:2)}catch(e){}}
+ const ps=[...pf,...pt];
+ if(ps.length){try{const r=await getJ(API+"&titles="+encodeURIComponent(ps.map(t=>"File:"+t).join("|")));add(r.query&&r.query.pages,2)}catch(e){}}
+ if(files.size<3)for(const n of [taxon,d.n]){try{const r=await getJ(API+"&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch="+encodeURIComponent('intitle:"'+n+'"'));add(r.query&&r.query.pages,0)}catch(e){}}
+ const out=[...files.values()].sort((a,b)=>b.sc-a.sc).slice(0,MAXPH);
+ if(out.length){PHCACHE[d.id]=out;try{localStorage.setItem(key,JSON.stringify(out))}catch(e){}}
+ return out}
+const big=p=>p.w>1280&&/\/\d+px-/.test(p.th)?p.th.replace(/\/\d+px-/,"/1280px-"):p.url;
+function credit(p){return`<a href="${esc(p.page)}">${esc(p.a)}</a> · ${p.lu?`<a href="${esc(p.lu)}">${esc(p.l)}</a>`:esc(p.l)}`}
+async function showPhotos(d){
+ const box=document.getElementById("gal");if(!box)return;
+ let L=[];try{L=await photos(d)}catch(e){}
+ if(!document.getElementById("gal")||box.dataset.id!==d.id)return;
+ const cl=`https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(d.s)}&title=Special:MediaSearch&type=image`;
+ if(!L.length){box.innerHTML=`<p class="phmsg">${navigator.onLine===false?"Sei offline e le foto di questo alimento non sono ancora salvate sul telefono. Aprilo una volta con la rete, oppure usa «Scarica le foto» in fondo alla pagina.":`Foto non disponibili in questa versione. Si vedono nell'app installata; intanto puoi vederle su <a href="${cl}">Wikimedia Commons</a>.`}</p>`;return}
+ box.innerHTML=`<div class="gal" id="galr" tabindex="0">${L.map((p,i)=>`<figure><button class="phb" type="button" data-i="${i}" aria-label="Ingrandisci foto ${i+1}"><img src="${esc(p.th)}" alt="${esc(d.n)}, foto ${i+1}" loading="lazy" crossorigin="anonymous"></button><figcaption>${credit(p)}</figcaption></figure>`).join("")}</div>${L.length>1?`<div class="galnav"><button type="button" class="gp" aria-label="Foto precedente">‹</button><span>${L.length} foto</span><button type="button" class="gn" aria-label="Foto successiva">›</button></div>`:""}`;
+ const sc=box.querySelector("#galr"),step=k=>{const f=sc.querySelector("figure");sc.scrollBy({left:k*(f?f.offsetWidth+10:300),behavior:"smooth"})};
+ box.querySelector(".gp")?.addEventListener("click",()=>step(-1));box.querySelector(".gn")?.addEventListener("click",()=>step(1));
+ sc.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+ sc.addEventListener("click",e=>{const b=e.target.closest(".phb");if(b)openLB(d,L,+b.dataset.i)});
+ for(const im of sc.querySelectorAll("img"))im.addEventListener("error",()=>{const f=im.closest("figure");if(f)f.querySelector(".phb").innerHTML=`<span class="phmsg">Foto non caricata</span>`})}
+let LB=null;
+function openLB(d,L,i){
+ if(!LB){LB=document.createElement("div");LB.className="lb";LB.setAttribute("role","dialog");LB.setAttribute("aria-modal","true");LB.innerHTML=`<button type="button" class="lbx" aria-label="Chiudi">✕</button><img alt=""><p class="lbc"></p><div class="lbn"><button type="button" class="lbp" aria-label="Precedente">‹</button><button type="button" class="lbq" aria-label="Successiva">›</button></div>`;document.body.appendChild(LB);
+  LB.querySelector(".lbx").addEventListener("click",closeLB);LB.addEventListener("click",e=>{if(e.target===LB)closeLB()});
+  addEventListener("keydown",e=>{if(!LB.classList.contains("on"))return;if(e.key==="Escape")closeLB();if(e.key==="ArrowLeft")LB.querySelector(".lbp").click();if(e.key==="ArrowRight")LB.querySelector(".lbq").click()})}
+ const set=k=>{i=(k+L.length)%L.length;const p=L[i],im=LB.querySelector("img");im.src=big(p);im.alt=`${d.n}, foto ${i+1} di ${L.length}`;LB.querySelector(".lbc").innerHTML=`${esc(d.n)} · foto ${i+1} di ${L.length}<br>${credit(p)}`};
+ LB.querySelector(".lbp").onclick=()=>set(i-1);LB.querySelector(".lbq").onclick=()=>set(i+1);
+ set(i);LB.classList.add("on");LB.querySelector(".lbx").focus()}
+function closeLB(){if(LB)LB.classList.remove("on")}
+async function downloadAll(btn,out){
+ btn.disabled=true;let n=0,ok=0;
+ for(const d of D){n++;out.textContent=`Scarico le foto: ${n} di ${D.length} alimenti…`;
+  try{const L=await photos(d);for(const p of L.slice(0,3)){try{await fetch(p.th,{mode:"cors"});ok++}catch(e){}}}catch(e){}}
+ out.textContent=ok?`Fatto: ${ok} foto salvate per l'uso offline. Le altre si salvano quando apri le schede.`:"Non è stato possibile scaricare le foto: controlla la connessione e riprova.";btn.disabled=false}
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname)){$("#dlbox").hidden=false;$("#dlbtn").addEventListener("click",e=>downloadAll(e.currentTarget,$("#dlout")))}
+
+function compare(){
+  const ds=st.cmp.map(id=>D.find(d=>d.id===id)).filter(Boolean);
+  if(ds.length<2){$("#vw").innerHTML='<button class="back" id="back">← Tutti gli alimenti</button><h2>Confronto</h2><p class="empty">Aggiungi almeno due alimenti al confronto dalla loro scheda.</p>';$("#back").onclick=()=>{location.hash=""};return}
+  const rows=NUT.map((n,i)=>{const vals=ds.map(d=>d.v[i]);const best=i===0||i===3||i===5?null:Math.max(...vals);return `<tr><td>${n[0]} (${n[1]})</td>${vals.map(v=>`<td class="${best!==null&&v===best?"best":""}">${fmt(v)}</td>`).join("")}</tr>`}).join("");
+  $("#vw").innerHTML=`<button class="back" id="back">← Tutti gli alimenti</button><h2>Confronto</h2><p class="note">Per 100 g di parte edibile. In rosso il valore più alto per ciascun nutriente.</p>
+  <div class="scroll sec" style="margin-top:12px"><table><thead><tr><th></th>${ds.map(d=>`<th>${art(d)}${esc(d.n)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  $("#back").onclick=()=>{location.hash=""};
+}
+
+function toggle(id){const i=st.cmp.indexOf(id);if(i>=0)st.cmp.splice(i,1);else{if(st.cmp.length>=3)st.cmp.shift();st.cmp.push(id)}save();tray()}
+function tray(){const n=st.cmp.length;$("#tray").classList.toggle("show",n>0&&!document.body.classList.contains("compare"));$("#trayT").textContent=n+(n===1?" alimento":" alimenti")+" (max 3)"}
+
+function route(){
+  const h=location.hash.slice(1);const d=D.find(x=>x.id===h);
+  document.body.classList.toggle("detail",!!d);document.body.classList.toggle("compare",h==="confronta");
+  if(d)detail(d);else if(h==="confronta")compare();else list();
+  closeLB();document.title=d?d.n+" · Atlante di frutta e verdura":"Atlante di frutta e verdura";
+  tray();window.scrollTo(0,0);
+}
+
+$("#grid").addEventListener("click",e=>{const t=e.target.closest(".tile");if(t)location.hash=t.dataset.id});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{st.c=b.dataset.c;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===b));if(location.hash)location.hash="";else list()});
+$("#q").addEventListener("input",e=>{st.q=e.target.value;if(location.hash)location.hash="";else list()});
+$("#now").onchange=e=>{st.now=e.target.checked;list()};
+$("#fam").onchange=e=>{st.fam=e.target.value;list()};
+$("#rich").onchange=e=>{st.rich=e.target.value;list()};
+$("#sort").onchange=e=>{st.sort=e.target.value;list()};
+$("#goCmp").onclick=()=>{location.hash="confronta"};
+$("#clr").onclick=()=>{st.cmp=[];save();tray()};
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

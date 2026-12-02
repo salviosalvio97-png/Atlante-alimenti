@@ -1,7 +1,7 @@
 {
   "name": "Atlante degli alimenti",
   "short_name": "Alimenti",
-  "description": "Schede nutrizionali e organolettiche di frutta, verdura, ortaggi, uova e carne da fonti scientifiche. Funziona anche offline.",
+  "description": "Schede nutrizionali e organolettiche di frutta, verdura, ortaggi, uova, carne e pesce da fonti scientifiche. Funziona anche offline.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",

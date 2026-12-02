@@ -348,8 +348,8 @@ const tint=c=>`color-mix(in srgb, ${c} 18%, var(--bg))`;
 const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`;
 const C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 const E=(x,y,rx,ry,f,e="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
-const S=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-const HL=(x=38,y=40,rx=7,ry=12)=>E(x,y,rx,ry,"#fff",`opacity=".32" transform="rotate(-28 ${x} ${y})"`);
+const S=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${RAW[c]||c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const HL=(x=38,y=40,rx=7,ry=12)=>GL(x,y,rx*1.3,ry*1.15,.6,-28);
 const LEAF=(c,x=56,y=20)=>P(`M${x} ${y} Q${x+12} ${y-14} ${x+24} ${y-6} Q${x+12} ${y+6} ${x} ${y}Z`,c);
 const range=n=>[...Array(n).keys()];
 const SH={
@@ -446,7 +446,180 @@ coscia:([a,b,c])=>`<g transform="rotate(-35 50 50)">${P("M50 10C30 10 22 30 24 4
 pezzo:([a,b,c])=>P("M14 60C10 44 22 30 44 28C66 26 88 34 90 52C92 70 78 80 54 82C32 84 18 76 14 60Z",a)+P("M20 46C34 38 60 36 84 44",'none',`stroke="${b}" stroke-width="3" opacity=".7"`)+P("M22 62C40 58 64 60 86 56",'none',`stroke="${c}" stroke-width="2" opacity=".5"`)+P("M14 60C16 74 30 84 54 82C78 80 90 70 90 58C86 72 70 78 54 78C32 80 18 72 14 60Z",c,'opacity=".6"')+HL(34,42,4,10),
 porro:([a,b,c])=>P("M42 96L42 44L58 44L58 96Z",a)+S("M44 92L40 98M50 94L50 99M56 92L60 98",'#b9a98a',1.4)+P("M42 46L30 4L46 40Z",c)+P("M58 46L70 4L54 40Z",c)+P("M44 46L50 2L56 46Z",b)+P("M42 44L58 44L58 54L42 54Z",b,'opacity=".35"')
 };
-const art=(d,cls="")=>{const f=SH[d.sh];return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(d.n)}" class="${cls}">${E(50,95,30,3.5,"#000",'opacity=".12"')}${f?f(d.col):C(50,52,34,d.col[0])}</svg>`};
+// ---- pittura realistica: colori, sfumature, foglie ----
+const hx=c=>{c=String(c).replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.substr(i,2),16))};
+const mixc=(c,t,k)=>{const a=hx(c),b=hx(t);return '#'+a.map((v,i)=>Math.max(0,Math.min(255,Math.round(v+(b[i]-v)*k))).toString(16).padStart(2,'0')).join('')};
+const Lc=(c,k)=>mixc(c,'#ffffff',k),Dc=(c,k)=>mixc(c,'#000000',k);
+let GID=0;const RAW={};
+const RG=(c,o={})=>{const id='rg'+(GID++);return {d:`<radialGradient id="${id}" cx="${o.cx??.35}" cy="${o.cy??.3}" r="${o.r??.85}"><stop offset="0" stop-color="${Lc(c,o.l??.38)}"/><stop offset="${o.m??.45}" stop-color="${c}"/><stop offset="1" stop-color="${Dc(c,o.k??.42)}"/></radialGradient>`,u:`url(#${id})`}};
+const LGd=(c1,c2,o={})=>{const id='lg'+(GID++);return {d:`<linearGradient id="${id}" x1="${o.x1??0}" y1="${o.y1??0}" x2="${o.x2??1}" y2="${o.y2??1}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`,u:`url(#${id})`}};
+const GL=(x,y,rx,ry,op=.75,rot=-30)=>{const id='gl'+(GID++);return `<radialGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity="${op}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" transform="rotate(${rot} ${x} ${y})"/>`};
+const AO=(x,y,rx,ry,op=.35)=>{const id='ao'+(GID++);return `<radialGradient id="${id}"><stop offset="0" stop-color="#000" stop-opacity="${op}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`};
+const R=(n,s=1)=>{let x=Math.sin(n*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)};
+// foglia con nervatura: base (x,y), angolo in gradi, lunghezza, larghezza
+const LV=(x,y,ang,len,w,col,o={})=>{const a=ang*Math.PI/180,cx=Math.cos(a),sy=Math.sin(a),nx=-sy,ny=cx;const tx=x+cx*len,ty=y+sy*len;
+ const p1=[x+cx*len*.3+nx*w,y+sy*len*.3+ny*w],p2=[x+cx*len*.75+nx*w*.75,y+sy*len*.75+ny*w*.75],q1=[x+cx*len*.3-nx*w,y+sy*len*.3-ny*w],q2=[x+cx*len*.75-nx*w*.75,y+sy*len*.75-ny*w*.75];
+ const g=LGd(Lc(col,.25),Dc(col,.3),{x1:0,y1:0,x2:1,y2:1});const f=(v)=>v.map(n=>n.toFixed(1)).join(' ');
+ let s=g.d+`<path d="M${x.toFixed(1)} ${y.toFixed(1)}C${f(p1)} ${f(p2)} ${tx.toFixed(1)} ${ty.toFixed(1)}C${f(q2)} ${f(q1)} ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="${g.u}"/>`;
+ if(o.v!==false){s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="${Lc(col,.45)}" stroke-width="${o.vw??.9}" opacity=".8"/>`;
+  for(let i=1;i<(o.n??4);i++){const t=i/(o.n??4),bx=x+cx*len*t,by=y+sy*len*t,ww=w*(1-Math.abs(t-.45))*.75;[1,-1].forEach(sg=>{s+=`<path d="M${bx.toFixed(1)} ${by.toFixed(1)}Q${(bx+cx*4+nx*ww*.5*sg).toFixed(1)} ${(by+sy*4+ny*ww*.5*sg).toFixed(1)} ${(bx+cx*7+nx*ww*sg).toFixed(1)} ${(by+sy*7+ny*ww*sg).toFixed(1)}" fill="none" stroke="${Lc(col,.35)}" stroke-width=".55" opacity=".6"/>`})}}
+ return s};
+const STEM=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${Dc(c,.25)}" stroke-width="${w+1}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${Lc(c,.35)}" stroke-width="${w*.3}" stroke-linecap="round" opacity=".7" transform="translate(-.5 -.3)"/>`;
+// bacca lucida con riflesso
+const BERRY=(x,y,r,c,o={})=>{const g=RG(c,{cx:.38,cy:.32,l:o.l??.35,k:o.k??.5});return g.d+`<circle cx="${x}" cy="${y}" r="${r}" fill="${g.u}"/>`+(o.bloom?`<circle cx="${x}" cy="${y}" r="${r}" fill="#dfe6f2" opacity=".18"/>`:"")+GL(x-r*.35,y-r*.38,r*.38,r*.24,o.sh??.85,-35)};
+
+const SH2={
+
+
+bistecca:([a,b,c])=>{const id='cb'+(GID++);const gm=RG(a,{cx:.4,cy:.35,l:.2,k:.45});const gf=RG(b,{cx:.4,cy:.3,l:.2,k:.15});const out="M12 54C10 33 31 18 55 20C78 22 92 38 90 58C88 79 67 90 45 88C24 86 13 73 12 54Z",inn="M19 54C17 38 33 26 53 26C73 28 84 41 82 58C80 75 63 82 46 81C29 80 20 69 19 54Z";
+ let s=gf.d+gm.d+`<path d="${out}" fill="${gf.u}"/><path d="${out}" fill="none" stroke="${Dc(b,.25)}" stroke-width="1"/><defs><clipPath id="${id}"><path d="${inn}"/></clipPath></defs><path d="${inn}" fill="${gm.u}"/><g clip-path="url(#${id})">`;
+ for(let i=0;i<34;i++){const x=18+R(i,161)*66,y=26+R(i,162)*56;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(R(i,163)*8-4).toFixed(1)} ${(R(i,164)*4-2).toFixed(1)} ${(R(i,165)*10-2).toFixed(1)} ${(R(i,166)*6-3).toFixed(1)}" stroke="${Lc(b,.2)}" stroke-width="${(.5+R(i,167)*1.4).toFixed(1)}" fill="none" opacity=".75" stroke-linecap="round"/>`}
+ for(let i=0;i<14;i++){s+=`<path d="M${16+i*5} 24L${10+i*5} 86" stroke="${Dc(a,.25)}" stroke-width=".5" opacity=".35"/>`}
+ s+=`</g><path d="M50 27C52 40 52 66 49 81" stroke="${Lc(b,.1)}" stroke-width="4.5" fill="none"/><path d="M50 27C52 40 52 66 49 81" stroke="${Dc(b,.12)}" stroke-width="1" fill="none" transform="translate(1.6 0)"/>`;
+ return s+GL(34,40,10,5,.4,-20)},
+braciola:([a,b,c])=>{const id='cp'+(GID++);const gm=RG(a,{cx:.4,cy:.35,l:.2,k:.35});const gf=RG(b,{cx:.4,cy:.3,l:.2,k:.12});const out="M16 54C14 35 33 23 54 25C73 27 87 40 85 57C83 76 66 85 47 84C29 83 17 71 16 54Z",inn="M23 54C21 40 36 30 53 31C69 33 79 43 77 57C75 72 62 78 47 77C33 76 24 67 23 54Z";
+ let s=gf.d+gm.d+`<path d="M70 28C78 18 96 20 96 32C96 42 86 45 79 43L74 38Z" fill="${gf.u}"/><path d="M76 32C82 26 92 28 92 33C91 38 85 39 80 37Z" fill="#f4ecdc" stroke="${Dc(b,.2)}" stroke-width=".6"/><path d="${out}" fill="${gf.u}"/><path d="${out}" fill="none" stroke="${Dc(b,.2)}" stroke-width=".8"/><defs><clipPath id="${id}"><path d="${inn}"/></clipPath></defs><path d="${inn}" fill="${gm.u}"/><g clip-path="url(#${id})">`;
+ for(let i=0;i<12;i++){s+=`<path d="M${20+i*5.5} 30L${16+i*5.5} 80" stroke="${Dc(a,.18)}" stroke-width=".5" opacity=".4"/>`}
+ return s+`<path d="M30 62q8 -6 18 -2M52 44q6 4 14 2" stroke="${Lc(b,.1)}" stroke-width="1.2" fill="none" opacity=".7"/></g>`+GL(36,44,10,5,.45,-20)},
+pezzo:([a,b,c])=>{const id='cz'+(GID++);const gm=RG(a,{cx:.4,cy:.3,l:.2,k:.45});const sh="M12 60C8 44 22 30 44 28C66 26 88 34 90 52C92 70 78 80 54 82C32 84 16 76 12 60Z";
+ let s=gm.d+`<path d="M12 60C14 74 30 86 54 86C78 86 92 74 90 56L90 62C90 76 76 88 54 88C30 88 14 78 12 64Z" fill="${Dc(a,.35)}"/><path d="${sh}" fill="${gm.u}"/><defs><clipPath id="${id}"><path d="${sh}"/></clipPath></defs><g clip-path="url(#${id})">`;
+ for(let i=0;i<20;i++){const y=30+i*2.8;s+=`<path d="M8 ${y}Q50 ${y+(R(i,171)-.5)*8} 94 ${y+(R(i,172)-.5)*6}" stroke="${i%3?Dc(a,.2):Lc(a,.15)}" stroke-width=".6" fill="none" opacity=".45"/>`}
+ for(let i=0;i<10;i++){const x=16+R(i,173)*70,y=34+R(i,174)*42;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(R(i,175)*10).toFixed(1)} ${(R(i,176)*4-2).toFixed(1)} ${(6+R(i,177)*8).toFixed(1)} ${(R(i,178)*4-2).toFixed(1)}" stroke="${b}" stroke-width="${(.6+R(i,179)).toFixed(1)}" fill="none" opacity=".6" stroke-linecap="round"/>`}
+ return s+`</g>`+GL(34,42,12,5,.45,-12)},
+coscia:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.25,k:.35});let s=`<g transform="rotate(-35 50 50)">`+g.d+`<path d="M50 8C28 8 20 30 22 48C24 64 37 72 45 74L44 86C40 88 38 94 44 96C48 98 50 94 50 94C50 94 52 98 56 96C62 94 60 88 56 86L55 74C63 72 76 64 78 48C80 30 72 8 50 8Z" fill="${g.u}"/>`;
+ for(let i=0;i<70;i++){const x=28+R(i,181)*44,y=14+R(i,182)*56;if(((x-50)/27)**2+((y-40)/32)**2>.95)continue;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.4+R(i,183)*.5).toFixed(2)}" fill="${Dc(a,.2)}" opacity=".45"/>`}
+ s+=`<path d="M30 30Q40 20 56 18" stroke="${Lc(a,.5)}" stroke-width="3" fill="none" opacity=".45"/><path d="M44 74L56 74L56 88L44 88Z" fill="${Lc(c,0)}"/><path d="M44 74L56 74L55.5 78L44.5 78Z" fill="${Dc(b,.15)}"/>`+BERRY(44,92,5,c,{l:.15,k:.2,sh:.5})+BERRY(56,92,5,c,{l:.15,k:.2,sh:.5});
+ return s+`</g>`+GL(36,38,6,12,.5,-35)},
+cachi:([a,b,c])=>{const g=RG(a,{cx:.36,cy:.32,l:.3,k:.45});let s=g.d+`<path d="M50 34C30 32 14 42 14 60C14 80 32 90 50 90C68 90 86 80 86 60C86 42 70 32 50 34Z" fill="${g.u}"/><path d="M32 40Q26 60 34 84M68 40Q74 60 66 84" stroke="${Dc(a,.2)}" stroke-width="1.4" fill="none" opacity=".35"/>`+GL(32,52,8,12,.85,-25)+GL(62,46,4,3,.6,0)+AO(50,36,14,4,.4);
+ [[-170,17,8],[-100,15,8],[-10,17,8],[-55,13,7],[-135,13,7]].forEach(([an,ln,w])=>{const gg=RG(c,{cx:.4,cy:.3,l:.2,k:.4});const a1=an*Math.PI/180;const tx=50+Math.cos(a1)*ln,ty=35+Math.sin(a1)*ln*.55;s+=gg.d+`<path d="M50 35Q${(50+Math.cos(a1-.5)*ln*.7).toFixed(1)} ${(35+Math.sin(a1-.5)*ln*.45).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}Q${(50+Math.cos(a1+.5)*ln*.7).toFixed(1)} ${(35+Math.sin(a1+.5)*ln*.45).toFixed(1)} 50 35Z" fill="${gg.u}" stroke="${Dc(c,.3)}" stroke-width=".5"/>`});
+ return s+STEM("M50 34L50 26",Dc(c,.3),3)},
+passiflora:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.2,k:.5});let s=g.d+`<circle cx="36" cy="44" r="27" fill="${g.u}"/>`;for(let i=0;i<14;i++){s+=`<path d="M${(16+R(i,191)*40).toFixed(1)} ${(26+R(i,192)*36).toFixed(1)}q${(R(i,193)*6-3).toFixed(1)} ${(R(i,194)*6-3).toFixed(1)} ${(R(i,195)*8).toFixed(1)} ${(R(i,196)*4-2).toFixed(1)}" stroke="${Dc(a,.4)}" stroke-width=".8" fill="none" opacity=".6"/>`}
+ s+=GL(28,34,6,8,.35,-25);const gp=RG(b,{cx:.5,cy:.5,l:.2,k:.25});s+=`<ellipse cx="64" cy="66" rx="27" ry="25" fill="${Dc(a,.25)}"/><ellipse cx="64" cy="66" rx="24" ry="22" fill="#f2ecd8"/>`+gp.d+`<ellipse cx="64" cy="66" rx="21" ry="19" fill="${gp.u}"/>`;
+ for(let i=0;i<26;i++){const t=R(i,197)*6.283,r=Math.sqrt(R(i,198))*16;const x=64+Math.cos(t)*r,y=66+Math.sin(t)*r*.9;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.6" ry="2.2" fill="${Lc(b,.25)}" opacity=".8"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.3" ry="1" fill="${c}"/>`}
+ return s+GL(58,58,6,4,.55,-20)},
+radicchio:([a,b,c])=>{let s="";[[40,a,0],[34,Dc(a,.08),1.2],[27,a,2.4],[19,Lc(a,.08),3.1]].forEach(([r,col,ph])=>{const g=RG(col,{cx:.38,cy:.3,l:.25,k:.45});let d="";for(let i=0;i<=60;i++){const t=i/60*6.283,rr=r*(1+.05*Math.sin(t*7+ph));d+=(i?"L":"M")+(50+Math.cos(t)*rr).toFixed(1)+" "+(56+Math.sin(t)*rr*.9).toFixed(1)}s+=g.d+`<path d="${d}Z" fill="${g.u}"/>`;
+  for(let k=0;k<7;k++){const t=(ph*30+k*51)*Math.PI/180;s+=`<path d="M${(50+Math.cos(t)*r*.2).toFixed(1)} ${(56+Math.sin(t)*r*.18).toFixed(1)}Q${(50+Math.cos(t+.3)*r*.6).toFixed(1)} ${(56+Math.sin(t+.3)*r*.55).toFixed(1)} ${(50+Math.cos(t)*r*.95).toFixed(1)} ${(56+Math.sin(t)*r*.86).toFixed(1)}" stroke="${b}" stroke-width="${(1.6-r/40).toFixed(1)}" fill="none" opacity=".9"/>`}});
+ return s+GL(38,42,9,6,.4,-25)},
+melone:([a,b,c])=>{const id='cm'+(GID++);const g=RG(a,{cx:.36,cy:.3,l:.25,k:.45});let s=g.d+`<defs><clipPath id="${id}"><circle cx="50" cy="55" r="36"/></clipPath></defs><circle cx="50" cy="55" r="36" fill="${g.u}"/><g clip-path="url(#${id})">`;for(let i=0;i<230;i++){const x=14+R(i,151)*72,y=19+R(i,152)*72,x2=x+(R(i,153)-.5)*14,y2=y+(R(i,154)-.5)*14;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${((x+x2)/2+(R(i,155)-.5)*6).toFixed(1)} ${((y+y2)/2+(R(i,156)-.5)*6).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${Lc(b,.55)}" stroke-width="${(1+R(i,157)*1.2).toFixed(1)}" fill="none" opacity=".8"/>`}for(let i=0;i<8;i++){s+=`<path d="M${22+i*8} 22Q${18+i*9} 55 ${22+i*8} 90" stroke="${Dc(a,.2)}" stroke-width="1.2" fill="none" opacity=".35"/>`}return s+`</g>`+GL(36,42,9,12,.35,-25)+STEM("M50 19L50 12",Dc(c,.1),3.5)},
+ananas:([a,b,c])=>{const id='ck'+(GID++);const g=RG(a,{cx:.4,cy:.35,l:.3,k:.45});let s=`<defs><clipPath id="${id}"><path d="M50 36C33 36 24 50 24 66C24 84 35 95 50 95C65 95 76 84 76 66C76 50 67 36 50 36Z"/></clipPath></defs>`+g.d+`<path d="M50 36C33 36 24 50 24 66C24 84 35 95 50 95C65 95 76 84 76 66C76 50 67 36 50 36Z" fill="${g.u}"/><g clip-path="url(#${id})">`;
+ for(let r=0;r<11;r++){for(let k=-4;k<=4;k++){const x=50+k*8+(r%2?4:0),y=37+r*5.6;const sc=Lc(a,.12+.12*R(r*9+k)),dk=Dc(b,.1);s+=`<path d="M${x-4.2} ${y}L${x} ${y-3.4}L${x+4.2} ${y}L${x} ${y+3.4}Z" fill="${sc}" opacity=".55" stroke="${dk}" stroke-width=".9"/><path d="M${x-1.6} ${y+.6}Q${x} ${y-1.8} ${x+1.6} ${y+.6}" fill="none" stroke="${Dc(b,.35)}" stroke-width="1"/><circle cx="${x}" cy="${y+.4}" r=".7" fill="${Dc(b,.5)}"/>`}}
+ s+=`</g>`+AO(50,86,26,10,.25)+GL(38,56,7,16,.45,-15);
+ const lv=[[-150,30,4.2],[-128,36,4.6],[-112,40,4.4],[-96,44,4],[-80,42,4.2],[-64,38,4.6],[-46,32,4.2],[-30,24,3.8],[-138,22,3.6],[-42,22,3.6]];
+ lv.forEach(([an,ln,w],i)=>{s+=LV(50+(an+90)*.06,38,an,ln,w,i%2?Dc(c,.18):c,{n:2,vw:.6})});
+ lv.slice(2,8).forEach(([an,ln,w])=>{s+=LV(50,39,an+(an<-90?8:-8),ln*.7,w*.9,Lc(c,.12),{n:2,vw:.6})});
+ return s},
+fragola:([a,b,c])=>{const g=RG(a,{cx:.36,cy:.3,l:.3,k:.5});let s=g.d+`<path d="M50 94C30 86 15 64 18 44C20 30 34 27 50 31C66 27 80 30 82 44C85 64 70 86 50 94Z" fill="${g.u}"/>`;
+ for(let r=0;r<7;r++){const y=40+r*7.5,hw=29*Math.sin((94-y)/62*Math.PI*.55)+4;const n=Math.max(2,Math.round(hw/5.5));for(let k=0;k<n;k++){const x=50-hw+(k+.5)*(2*hw/n)+(r%2?2:-1);if(Math.abs(x-50)>hw)continue;s+=`<ellipse cx="${x}" cy="${y+.6}" rx="1.9" ry="2.4" fill="${Dc(a,.35)}" opacity=".55"/><ellipse cx="${x}" cy="${y}" rx="1" ry="1.7" fill="${b}"/><ellipse cx="${x-.3}" cy="${y-.6}" rx=".35" ry=".6" fill="#fff" opacity=".7"/>`}}
+ s+=GL(36,48,6,13,.6,-20)+AO(50,88,16,6,.25);
+ [[-160,16],[-130,18],[-100,15],[-70,18],[-40,17],[-12,15],[-115,10],[-60,11]].forEach(([an,ln])=>{s+=LV(50,33,an,ln,3.2,c,{n:2,vw:.5})});
+ return s+STEM("M50 30Q50 18 55 10",c,2.6)},
+banana:([a,b,c])=>{const g=LGd(Lc(a,.3),Dc(a,.2),{x1:0,y1:0,x2:0,y2:1});return g.d+`<path d="M16 22L26 19C27 50 50 70 86 64L89 70C81 81 58 85 41 77C25 69 15 49 16 22Z" fill="${g.u}"/><path d="M21 22C23 50 45 72 84 67" fill="none" stroke="${Dc(a,.25)}" stroke-width="1.2" opacity=".8"/><path d="M24 21C27 46 48 66 85 63" fill="none" stroke="${Lc(a,.5)}" stroke-width="1.6" opacity=".7"/><path d="M18 30C21 56 42 77 80 74" fill="none" stroke="${Dc(a,.18)}" stroke-width="1" opacity=".6"/>${[[44,62],[58,70],[36,52],[66,74]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="1" fill="${b}" opacity=".6"/>`).join("")}<path d="M14 17L27 14L26 22L16 23Z" fill="${Dc(b,.1)}"/><path d="M14 17L27 14L27 16L15 19Z" fill="${Lc(b,.25)}"/><circle cx="88" cy="68" r="3.2" fill="${Dc(b,.3)}"/>`+GL(40,58,14,4,.55,35)},
+grappolo:([a,b,c])=>{let s=LV(50,14,-25,30,11,c,{n:5})+LV(50,14,-155,24,9,Dc(c,.1),{n:4})+STEM("M50 10Q49 18 50 26M50 26Q42 30 38 34M50 26Q58 30 62 36",Dc(c,.25),2);
+ const pts=[[50,30],[38,34],[62,35],[30,44],[44,44],[57,45],[70,46],[34,56],[48,56],[62,57],[40,67],[54,68],[66,67],[46,78],[58,79],[52,89]];
+ pts.forEach(([x,y],i)=>{s+=BERRY(x,y,8.2,i%3?a:Dc(a,.08),{bloom:true,sh:.7})});return s},
+mela:([a,b,c])=>{const g=RG(a,{cx:.36,cy:.32,l:.3,k:.48});let s=g.d+`<path d="M50 30C38 19 15 24 15 50C15 76 34 92 50 86C66 92 85 76 85 50C85 24 62 19 50 30Z" fill="${g.u}"/>`;
+ for(let i=0;i<9;i++){const x=24+i*6.5;s+=`<path d="M${x} ${36+R(i)*6}Q${x+2+R(i,2)*4} 58 ${x+1} ${80-R(i,3)*8}" fill="none" stroke="${i%2?Lc(a,.25):Dc(a,.22)}" stroke-width="${1.2+R(i,4)*1.6}" opacity=".35"/>`}
+ for(let i=0;i<24;i++){s+=`<circle cx="${22+R(i,5)*56}" cy="${36+R(i,6)*46}" r=".55" fill="${Lc(a,.6)}" opacity=".7"/>`}
+ s+=AO(50,31,10,4,.5)+GL(34,46,7,14,.8,-25)+GL(66,62,3,6,.3,-25);
+ return s+STEM("M50 31Q50 20 54 12",b,2.4)+LV(53,20,-30,24,7,c,{n:4})},
+pera:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.45,l:.3,k:.45});let s=g.d+`<path d="M50 16C43 16 42 28 40 38C29 50 22 62 26 76C30 90 44 94 50 94C56 94 70 90 74 76C78 62 71 50 60 38C58 28 57 16 50 16Z" fill="${g.u}"/>`;
+ for(let i=0;i<40;i++){s+=`<circle cx="${30+R(i,7)*40}" cy="${24+R(i,8)*66}" r="${.4+R(i,9)*.5}" fill="${Dc(b,.1)}" opacity=".45"/>`}
+ s+=AO(50,18,5,3,.4)+GL(38,64,6,14,.7,-15);return s+STEM("M50 17Q50 9 54 4",b,2.2)+LV(53,9,-20,20,6,c,{n:3})},
+agrume:([a,b,c])=>{const g=RG(a,{cx:.36,cy:.32,l:.32,k:.45});let s=g.d+`<circle cx="50" cy="56" r="35" fill="${g.u}"/>`;
+ for(let i=0;i<160;i++){const t=R(i,11)*6.283,r=Math.sqrt(R(i,12))*33;const x=50+Math.cos(t)*r,y=56+Math.sin(t)*r;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5+R(i,13)*.5).toFixed(2)}" fill="${R(i,14)>.5?Dc(a,.25):Lc(a,.3)}" opacity=".5"/>`}
+ s+=GL(38,44,9,13,.7,-30)+AO(50,24,6,3,.4)+`<circle cx="50" cy="22.5" r="2.6" fill="${Dc(c,.2)}"/>`;return s+LV(51,22,-35,24,8,c,{n:4})+LV(49,22,-150,16,6,Dc(c,.12),{n:3})},
+limone:([a,b,c])=>{const g=RG(a,{cx:.38,cy:.32,l:.3,k:.4});let s=g.d+`<path d="M7 54Q11 46 19 44C29 25 71 25 81 44Q89 46 93 54Q89 62 81 64C71 83 29 83 19 64Q11 62 7 54Z" fill="${g.u}"/>`;
+ for(let i=0;i<120;i++){const x=20+R(i,21)*60,y=34+R(i,22)*40;if(Math.abs(x-50)/31+Math.abs(y-54)/21>1.15)continue;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".55" fill="${R(i,23)>.5?Dc(a,.22):Lc(a,.35)}" opacity=".55"/>`}
+ return s+GL(36,46,12,6,.75,-10)+`<circle cx="93" cy="54" r="1.5" fill="${Dc(a,.35)}"/>`+LV(20,44,-120,20,6,c,{n:3})},
+mandarino:([a,b,c])=>{const g=RG(a,{cx:.36,cy:.3,l:.32,k:.45});let s=g.d+`<ellipse cx="50" cy="58" rx="37" ry="29" fill="${g.u}"/>`;
+ for(let i=0;i<130;i++){const t=R(i,31)*6.283,r=Math.sqrt(R(i,32));const x=50+Math.cos(t)*r*35,y=58+Math.sin(t)*r*27;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".55" fill="${R(i,33)>.5?Dc(a,.25):Lc(a,.3)}" opacity=".5"/>`}
+ return s+AO(50,31,8,3,.45)+GL(36,48,9,10,.7,-25)+`<circle cx="50" cy="30" r="2.6" fill="${Dc(c,.25)}"/>`+LV(51,30,-30,22,7,c,{n:3})},
+pomodoro:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.32,l:.3,k:.5});let s=g.d+`<path d="M50 30C34 27 14 36 15 58C16 80 34 89 50 87C66 89 84 80 85 58C86 36 66 27 50 30Z" fill="${g.u}"/><path d="M33 33Q27 58 35 82M67 33Q73 58 65 82M50 31Q47 58 50 86" fill="none" stroke="${Dc(a,.25)}" stroke-width="1.5" opacity=".35"/>`;
+ s+=GL(32,46,7,12,.9,-25)+GL(62,40,4,3,.6,0)+AO(50,33,12,4,.4);
+ [[-170,15],[-135,14],[-95,12],[-55,14],[-15,15],[-120,9]].forEach(([an,ln])=>{s+=LV(50,32,an+R(an)*8,ln,3,c,{v:false})});
+ return s+STEM("M50 32Q50 22 53 16",c,3)},
+broccolo:([a,b,c])=>{const sg=LGd(Lc(c,.3),Dc(c,.15),{x1:0,y1:0,x2:1,y2:0});let s=sg.d+`<path d="M42 96L44 64L56 64L58 96Z" fill="${sg.u}"/><path d="M47 66L34 48L38 46L50 62ZM53 66L66 48L62 46L50 62ZM50 64L50 40L53 40L53 64Z" fill="${sg.u}"/>`;
+ const cl=[[34,40,15],[50,30,16],[66,40,15],[40,52,13],[60,52,13],[50,44,13],[26,52,10],[74,52,10]];
+ cl.forEach(([x,y,r],j)=>{const g=RG(a,{cx:.35,cy:.3,l:.25,k:.5});s+=g.d+`<circle cx="${x}" cy="${y}" r="${r}" fill="${g.u}"/>`;for(let i=0;i<Math.round(r*1.6);i++){const t=R(i+j*30,41)*6.283,rr=Math.sqrt(R(i+j*30,42))*r*.9;const bx=x+Math.cos(t)*rr,by=y+Math.sin(t)*rr;const sh=(bx-x)+(by-y)<0;s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(1.6+R(i,43)*1.4).toFixed(1)}" fill="${sh?Lc(a,.15+R(i,44)*.2):Dc(a,.1+R(i,45)*.2)}"/><circle cx="${(bx-.5).toFixed(1)}" cy="${(by-.5).toFixed(1)}" r=".6" fill="${Lc(a,.45)}" opacity=".7"/>`}});
+ return s},
+cavolfiore:([a,b,c])=>{let s="";[[-150,38,14],[-30,38,14],[-100,34,12],[-80,34,12],[150,30,12],[30,30,12]].forEach(([an,ln,w])=>{s+=LV(50,64,an,ln,w,c,{n:5,vw:1.4})});
+ const cl=[[34,48,13],[50,40,15],[66,48,13],[42,58,12],[58,58,12],[50,50,12]];cl.forEach(([x,y,r],j)=>{const g=RG(a,{cx:.35,cy:.3,l:.4,k:.3});s+=g.d+`<circle cx="${x}" cy="${y}" r="${r}" fill="${g.u}"/>`;for(let i=0;i<14;i++){const t=R(i+j*20,51)*6.283,rr=Math.sqrt(R(i+j*20,52))*r*.85;const bx=x+Math.cos(t)*rr,by=y+Math.sin(t)*rr;s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(2.2+R(i,53)*1.6).toFixed(1)}" fill="${(bx-x)+(by-y)<0?Lc(a,.3):Dc(a,.12)}"/>`}});
+ return s+AO(50,64,22,6,.3)},
+carciofo:([a,b,c])=>{let s=STEM("M50 80L50 98",Dc(c,.1),7)+LV(50,88,200,22,6,c,{n:3})+LV(50,90,-20,20,5,Dc(c,.1),{n:3});const rows=[[34,3,15,16],[45,4,17,19],[57,5,17,21],[69,4,19,21],[80,3,20,18]];
+ rows.forEach(([y,n,wd,ht],r)=>{const sp=wd*.78;for(let k=0;k<n;k++){const x=50+(k-(n-1)/2)*sp;const col=mixc(a,b,Math.min(.6,(r<2?.35:.12)+R(r*5+k)*.18));const g=RG(col,{cx:.45,cy:.25,l:.28,k:.5});const tilt=(x-50)*.35;
+  s+=`<g transform="rotate(${tilt.toFixed(1)} ${x} ${y})">`+g.d+`<path d="M${x-wd/2} ${y}C${x-wd/2} ${y-ht*.55} ${x-wd*.25} ${y-ht*.95} ${x} ${y-ht}C${x+wd*.25} ${y-ht*.95} ${x+wd/2} ${y-ht*.55} ${x+wd/2} ${y}Q${x} ${y+4} ${x-wd/2} ${y}Z" fill="${g.u}" stroke="${Dc(a,.4)}" stroke-width=".7"/><path d="M${x-wd*.3} ${y-ht*.7}Q${x} ${y-ht*1.05} ${x+wd*.3} ${y-ht*.7}Q${x} ${y-ht*.86} ${x-wd*.3} ${y-ht*.7}Z" fill="${Dc(b,.05)}" opacity=".8"/><path d="M${x} ${y-ht*.92}L${x} ${y-1}" stroke="${Lc(col,.35)}" stroke-width=".7" opacity=".55"/></g>`}});
+ return s+AO(50,82,18,4,.25)},
+carota:([a,b,c])=>{let s="";for(let i=0;i<9;i++){const an=-125+i*9,ln=26+R(i,61)*10;const tx=50+Math.cos(an*Math.PI/180)*ln,ty=30+Math.sin(an*Math.PI/180)*ln;s+=STEM(`M50 30Q${(50+tx)/2+(R(i,62)-.5)*6} ${(30+ty)/2} ${tx.toFixed(1)} ${ty.toFixed(1)}`,i%2?c:Dc(c,.15),1.4);for(let k=1;k<5;k++){const px=50+(tx-50)*k/5,py=30+(ty-30)*k/5;s+=`<path d="M${px.toFixed(1)} ${py.toFixed(1)}l${(-3+R(i*5+k)*2).toFixed(1)} ${(-2-R(i*5+k,2)*2).toFixed(1)}M${px.toFixed(1)} ${py.toFixed(1)}l${(3-R(i*5+k,3)*2).toFixed(1)} ${(-2-R(i*5+k,4)*2).toFixed(1)}" stroke="${Lc(c,.15)}" stroke-width=".9" stroke-linecap="round"/>`}}
+ const g=LGd(Lc(a,.3),Dc(a,.3),{x1:0,y1:0,x2:1,y2:0});s+=g.d+`<path d="M38 31Q50 27 62 31Q61 50 55 70Q52 84 50 97Q47 84 44 70Q39 50 38 31Z" fill="${g.u}"/>`;
+ for(let i=0;i<12;i++){const y=36+i*5,hw=12*(1-(y-31)/66);s+=`<path d="M${(50-hw*.9+R(i,63)*hw*.6).toFixed(1)} ${y}q${(hw*.5).toFixed(1)} 1.2 ${(hw*.9).toFixed(1)} 0" stroke="${Dc(a,.35)}" stroke-width=".8" fill="none" opacity=".7"/>`}
+ return s+`<path d="M41 34Q44 52 47 72" stroke="${Lc(a,.5)}" stroke-width="2" fill="none" opacity=".5"/><path d="M50 96l-3 3M46 60l-4 1M55 52l4 0" stroke="${Dc(b,.2)}" stroke-width=".5"/>`},
+melanzana:([a,b,c])=>{const g=RG(a,{cx:.55,cy:.35,l:.25,k:.55});let s=g.d+`<path d="M24 38C9 52 15 82 40 87C65 92 90 79 89 58C88 43 72 39 57 37C43 35 33 30 24 38Z" fill="${g.u}"/>`+GL(52,48,16,6,.85,10)+GL(70,70,6,3,.35,-20);
+ [[200,16,6],[160,15,6],[240,13,5],[120,12,5],[260,10,4]].forEach(([an,ln,w])=>{s+=LV(26,36,an-180+R(an)*10,ln,w,c,{v:false})});
+ return s+STEM("M22 33L10 22",Dc(c,.05),4)},
+peperone:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.3,k:.55});let s=g.d+`<path d="M30 30C16 34 17 57 23 73C28 87 40 89 50 85C60 89 72 87 77 73C83 57 84 34 70 30C62 26 56 30 50 30C44 30 38 26 30 30Z" fill="${g.u}"/><path d="M50 32Q45 60 50 84M36 31Q28 56 37 82M64 31Q72 56 63 82" fill="none" stroke="${Dc(a,.35)}" stroke-width="2" opacity=".45"/>`;
+ s+=GL(30,48,5,15,.85,-5)+GL(58,46,4,13,.55,-5)+AO(50,31,14,4,.45);
+ return s+`<path d="M41 30Q50 22 59 30Q50 34 41 30Z" fill="${c}"/>`+STEM("M50 27Q50 15 58 10",c,4.5)},
+cipolla:([a,b,c])=>{const g=RG(a,{cx:.38,cy:.35,l:.3,k:.5});let s=g.d+`<path d="M50 12C52 28 83 42 83 64C83 82 67 91 50 91C33 91 17 82 17 64C17 42 48 28 50 12Z" fill="${g.u}"/>`;
+ for(let i=-4;i<=4;i++){s+=`<path d="M50 16Q${50+i*9} 50 ${50+i*7} 89" fill="none" stroke="${i%2?Dc(b,.15):Lc(a,.3)}" stroke-width="${.7+R(i+5)*.6}" opacity=".55"/>`}
+ s+=`<path d="M30 40Q40 30 46 32" stroke="${Lc(a,.5)}" stroke-width="1.5" fill="none" opacity=".6"/>`+GL(34,58,7,14,.55,-15);
+ for(let i=0;i<9;i++){s+=`<path d="M${44+i*1.5} 90q${(R(i,71)-.5)*8} 4 ${(R(i,72)-.5)*10} ${6+R(i,73)*3}" stroke="${Dc(b,.1)}" stroke-width=".7" fill="none"/>`}
+ return s+`<path d="M47 14Q49 4 46 1L50 2Q53 6 53 14Z" fill="${Dc(b,.05)}"/>`},
+aglio:([a,b,c])=>{let s="";[[-24,30],[-12,34],[12,34],[24,30],[0,38]].forEach(([dx,w],i)=>{const g=RG(i===4?a:Dc(a,.04),{cx:.4,cy:.35,l:.2,k:.3});s+=g.d+`<path d="M${50+dx*.2} 14C${50+dx*.6} 34 ${50+dx+w*.5} 46 ${50+dx+w*.45} 66C${50+dx+w*.4} 84 ${50+dx} 90 ${50+dx*.8} 90C${50+dx-w*.3} 90 ${50+dx-w*.5} 84 ${50+dx-w*.45} 66C${50+dx-w*.5} 46 ${50+dx*.6} 34 ${50+dx*.2} 14Z" fill="${g.u}" stroke="${Dc(a,.18)}" stroke-width=".6"/>`});
+ for(let i=0;i<10;i++){s+=`<path d="M50 16Q${30+i*4.5} 55 ${32+i*4} 88" stroke="${b}" stroke-width=".5" fill="none" opacity=".5"/>`}
+ for(let i=0;i<9;i++){s+=`<path d="M${45+i*1.3} 90q${(R(i,74)-.5)*8} 4 ${(R(i,75)-.5)*10} ${6+R(i,76)*3}" stroke="${Dc(b,.25)}" stroke-width=".6" fill="none"/>`}
+ return s+GL(40,58,6,14,.5,-10)},
+lattuga:([a,b,c])=>{let s="";const ring=(r,col,ph,fl)=>{const g=RG(col,{cx:.4,cy:.3,l:.3,k:.4});let d="";for(let i=0;i<=72;i++){const t=i/72*6.283,rr=r*(1+.07*Math.sin(t*11+ph)+.04*Math.sin(t*23+ph*2));const x=50+Math.cos(t)*rr,y=60+Math.sin(t)*rr*fl;d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}return g.d+`<path d="${d}Z" fill="${g.u}"/>`};
+ s+=ring(38,Dc(b,.05),0,.82)+ring(32,b,1.3,.86)+ring(25,a,2.1,.9)+ring(17,Lc(a,.25),.7,.95)+ring(9,Lc(a,.5),1.9,1);
+ for(let i=0;i<9;i++){const t=(200+i*17)*Math.PI/180;s+=`<path d="M50 ${(60+16).toFixed(0)}Q${(50+Math.cos(t)*18).toFixed(1)} ${(66+Math.sin(t)*14).toFixed(1)} ${(50+Math.cos(t)*36).toFixed(1)} ${(60+Math.sin(t)*30).toFixed(1)}" stroke="${Lc(a,.6)}" stroke-width="1.3" fill="none" opacity=".55"/>`}
+ for(let i=0;i<8;i++){const t=(15+i*20)*Math.PI/180;s+=`<path d="M50 60L${(50+Math.cos(t)*34).toFixed(1)} ${(60+Math.sin(t)*28).toFixed(1)}" stroke="${Lc(a,.55)}" stroke-width="1" opacity=".4"/>`}
+ return s+GL(40,46,10,6,.35,-20)},
+kiwi:([a,b,c])=>{const gb=RG(b,{cx:.4,cy:.35,l:.2,k:.4});let s=gb.d+`<ellipse cx="62" cy="46" rx="30" ry="24" fill="${gb.u}"/>`;for(let i=0;i<70;i++){const x=36+R(i,81)*52,y=26+R(i,82)*40;if(((x-62)/30)**2+((y-46)/24)**2>1)continue;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(R(i,83)*2).toFixed(1)} ${(-1-R(i,84)).toFixed(1)}" stroke="${Lc(b,.25)}" stroke-width=".5"/>`}
+ s+=`<ellipse cx="40" cy="62" rx="31" ry="29" fill="${Dc(b,.15)}"/>`;const ga=RG(a,{cx:.5,cy:.5,l:.45,k:.25,m:.3});s+=ga.d+`<ellipse cx="40" cy="62" rx="28" ry="26" fill="${ga.u}"/>`;
+ for(let i=0;i<36;i++){const t=i/36*6.283;s+=`<path d="M${(40+Math.cos(t)*9).toFixed(1)} ${(62+Math.sin(t)*8.5).toFixed(1)}L${(40+Math.cos(t)*25).toFixed(1)} ${(62+Math.sin(t)*23).toFixed(1)}" stroke="${Lc(a,.4)}" stroke-width=".6" opacity=".6"/>`}
+ for(let i=0;i<34;i++){const t=i/34*6.283+R(i,85)*.1,r=12+R(i,86)*3.5;s+=`<ellipse cx="${(40+Math.cos(t)*r).toFixed(1)}" cy="${(62+Math.sin(t)*r*.93).toFixed(1)}" rx=".8" ry="1.6" fill="#1a1410" transform="rotate(${(t*57.3+90).toFixed(0)} ${(40+Math.cos(t)*r).toFixed(1)} ${(62+Math.sin(t)*r*.93).toFixed(1)})"/>`}
+ return s+`<ellipse cx="40" cy="62" rx="8" ry="7.5" fill="${c}"/>`+GL(30,52,10,6,.35,-20)},
+anguria:([a,b,c])=>{const gr=LGd(Lc(b,.1),Dc(b,.35),{x1:0,y1:0,x2:0,y2:1});const gf=RG(a,{cx:.5,cy:.1,r:.95,l:.2,k:.25});let s=gr.d+gf.d+`<path d="M6 34A44 44 0 0 0 94 34Z" fill="${gr.u}"/>`;for(let i=0;i<10;i++){const an=(10+i*16)*Math.PI/180;s+=`<path d="M${(50+Math.cos(an)*41).toFixed(1)} ${(34+Math.sin(an)*41).toFixed(1)}L${(50+Math.cos(an+.08)*44).toFixed(1)} ${(34+Math.sin(an+.08)*44).toFixed(1)}" stroke="${Dc(b,.5)}" stroke-width="2.4" opacity=".6"/>`}
+ s+=`<path d="M10.5 34A39.5 39.5 0 0 0 89.5 34Z" fill="${Lc(c,.55)}"/><path d="M13 34A37 37 0 0 0 87 34Z" fill="${gf.u}"/>`;
+ for(let i=0;i<120;i++){const t=R(i,91)*3.14,r=Math.sqrt(R(i,92))*34;s+=`<circle cx="${(50+Math.cos(t)*r).toFixed(1)}" cy="${(34+Math.sin(t)*r).toFixed(1)}" r=".7" fill="${Lc(a,.35)}" opacity=".4"/>`}
+ [[30,44],[42,50],[56,50],[68,44],[36,58],[50,62],[62,58],[46,40],[56,40]].forEach(([x,y],i)=>{const an=Math.atan2(y-34,x-50)*57.3-90;s+=`<path d="M${x} ${y-2.6}C${x+1.6} ${y-1} ${x+1.4} ${y+2} ${x} ${y+2.6}C${x-1.4} ${y+2} ${x-1.6} ${y-1} ${x} ${y-2.6}Z" fill="#1d1612" transform="rotate(${an.toFixed(0)} ${x} ${y})"/><circle cx="${x-.5}" cy="${y-1}" r=".4" fill="#fff" opacity=".5"/>`});
+ return s+`<path d="M13 34L87 34" stroke="${Lc(a,.3)}" stroke-width="1.2" opacity=".6"/>`},
+ciliegia:([a,b,c])=>{let s=STEM("M34 64Q38 32 56 14",b,1.8)+STEM("M68 68Q66 34 56 14",b,1.8)+LV(56,14,-15,26,8,c,{n:4});return s+BERRY(34,68,17,a,{k:.6,sh:.95})+BERRY(67,72,17,Dc(a,.05),{k:.6,sh:.95})+AO(34,52,3,1.5,.5)+AO(68,56,3,1.5,.5)},
+drupa:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.32,l:.3,k:.35});const id='bl'+(GID++);let s=g.d+`<radialGradient id="${id}" cx=".75" cy=".45" r=".7"><stop offset="0" stop-color="${b}" stop-opacity=".85"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient><path d="M50 24C24 22 14 44 17 60C21 82 40 92 50 89C60 92 79 82 83 60C86 44 76 22 50 24Z" fill="${g.u}"/><path d="M50 24C24 22 14 44 17 60C21 82 40 92 50 89C60 92 79 82 83 60C86 44 76 22 50 24Z" fill="url(#${id})"/><path d="M50 26Q41 52 50 87" fill="none" stroke="${Dc(b,.35)}" stroke-width="1.6" opacity=".45"/><path d="M52 26Q44 52 52 86" fill="none" stroke="${Lc(a,.4)}" stroke-width="1" opacity=".4"/>`;
+ for(let i=0;i<60;i++){s+=`<circle cx="${(20+R(i,95)*60).toFixed(1)}" cy="${(28+R(i,96)*58).toFixed(1)}" r=".35" fill="#fff" opacity=".35"/>`}
+ return s+GL(34,46,8,13,.45,-25)+AO(50,25,6,2.5,.45)+STEM("M50 25Q50 18 53 15",Dc(c,.5),1.8)+LV(52,18,-25,22,7,c,{n:4})},
+prugna:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.25,k:.5});return g.d+`<ellipse cx="50" cy="58" rx="30" ry="34" fill="${g.u}"/><ellipse cx="50" cy="58" rx="30" ry="34" fill="#c8d0e8" opacity=".22"/><path d="M53 26Q62 56 52 91" stroke="${Dc(a,.4)}" stroke-width="1.6" fill="none" opacity=".5"/>`+GL(38,46,7,13,.5,-20)+AO(50,25,5,2,.4)+STEM("M50 25Q52 15 58 11",Dc(c,.4),1.8)},
+fico:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.55,l:.3,k:.45});let s=g.d+`<path d="M50 12C46 30 22 46 22 66C22 84 38 93 50 93C62 93 78 84 78 66C78 46 54 30 50 12Z" fill="${g.u}"/>`;for(let i=-3;i<=3;i++){s+=`<path d="M50 18Q${50+i*8} 50 ${50+i*6.5} 84" stroke="${Lc(a,.22)}" stroke-width=".8" fill="none" opacity=".35"/>`}for(let i=0;i<40;i++){s+=`<circle cx="${(32+R(i,97)*36).toFixed(1)}" cy="${(42+R(i,98)*42).toFixed(1)}" r=".5" fill="${Lc(a,.5)}" opacity=".6"/>`}
+ s+=GL(36,64,6,14,.55,-10)+STEM("M50 13L50 5",Dc(c,.2),3.5);
+ const gi=RG("#e8586a",{cx:.5,cy:.5,l:.35,k:.3});s+=`<g transform="translate(58 58) rotate(20)"><path d="M0 -26C-4 -12 -20 -2 -20 12C-20 24 -10 30 0 30C10 30 20 24 20 12C20 -2 4 -12 0 -26Z" fill="${Dc(a,.1)}"/><path d="M0 -21C-3 -9 -16 0 -16 12C-16 22 -8 26 0 26C8 26 16 22 16 12C16 0 3 -9 0 -21Z" fill="#f4e6c8"/>`+gi.d+`<path d="M0 -14C-2 -5 -11 2 -11 12C-11 19 -6 22 0 22C6 22 11 19 11 12C11 2 2 -5 0 -14Z" fill="${gi.u}"/>`;
+ for(let i=0;i<40;i++){const x=(R(i,141)-.5)*18,y=-8+R(i,142)*28;if(Math.abs(x)>11-(y<0? (0-y)*.6:0))continue;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx=".7" ry="1" fill="#f6e2b0"/>`}
+ return s+`</g>`},
+melograno:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.32,l:.3,k:.5});let s=g.d+`<path d="M50 24C30 24 16 40 16 60C16 80 32 93 50 93C68 93 84 80 84 60C84 40 70 24 50 24Z" fill="${g.u}"/>`;for(let i=0;i<30;i++){s+=`<circle cx="${(24+R(i,101)*52).toFixed(1)}" cy="${(34+R(i,102)*54).toFixed(1)}" r="${(.6+R(i,103)).toFixed(1)}" fill="${Lc(a,.3)}" opacity=".35"/>`}
+ s+=`<path d="M40 27L38 13L44 19L47 10L50 18L53 10L56 19L62 13L60 27Z" fill="${Dc(b,.1)}"/><path d="M42 26L41 16L45 21L50 14L55 21L59 16L58 26Z" fill="${Dc(b,.45)}"/>`;
+ return s+GL(34,48,8,14,.6,-25)+AO(50,27,10,3,.4)},
+avocado:([a,b,c])=>{const gs=RG(c,{cx:.3,cy:.3,l:.2,k:.5});const gf=RG(a,{cx:.5,cy:.6,r:.7,l:.15,k:.2,m:.6});const gp=RG(b,{cx:.35,cy:.3,l:.35,k:.5});let s=gs.d+gf.d+gp.d+`<path d="M50 8C39 8 35 25 31 39C19 53 17 72 25 84C33 97 67 97 75 84C83 72 81 53 69 39C65 25 61 8 50 8Z" fill="${gs.u}"/><path d="M50 14C42 14 39 29 36 41C26 54 24 71 30 81C37 92 63 92 70 81C76 71 74 54 64 41C61 29 58 14 50 14Z" fill="${Lc(a,.35)}"/><path d="M50 17C43 17 41 30 38 42C29 54 27 70 32 79C38 89 62 89 68 79C73 70 71 54 62 42C59 30 57 17 50 17Z" fill="${gf.u}"/>`;
+ return s+`<circle cx="50" cy="66" r="15" fill="${Dc(b,.3)}" opacity=".5"/><circle cx="50" cy="65" r="14" fill="${gp.u}"/>`+GL(45,60,5,3.5,.6,-30)},
+zucca:([a,b,c])=>{let s="";[[50,60,40,30,1],[30,60,22,30,0],[70,60,22,30,0],[40,60,16,31,2],[60,60,16,31,2],[50,60,12,32,3]].forEach(([x,y,rx,ry,t])=>{const g=RG(t===0?Dc(a,.08):a,{cx:.4,cy:.3,l:.3,k:.45});s+=g.d+`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${g.u}"/>`});
+ [34,44,56,66].forEach(x=>{s+=`<path d="M${x} 33Q${x+(x-50)*.25} 60 ${x} 89" stroke="${Dc(a,.35)}" stroke-width="1.4" fill="none" opacity=".6"/>`});
+ return s+GL(42,48,4,14,.55,-5)+AO(50,31,10,3,.45)+`<path d="M46 32L47 15Q52 9 57 14L55 32Z" fill="${c}"/><path d="M48 31L48.5 16Q52 12 55 15L53 31Z" fill="${Lc(c,.3)}" opacity=".6"/>`},
+patata:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.32,l:.3,k:.45});let s=g.d+`<path d="M18 52C17 32 40 24 58 28C80 32 89 46 85 64C81 81 58 87 42 83C26 79 19 68 18 52Z" fill="${g.u}"/>`;
+ for(let i=0;i<60;i++){s+=`<circle cx="${(24+R(i,111)*58).toFixed(1)}" cy="${(32+R(i,112)*48).toFixed(1)}" r="${(.3+R(i,113)*.6).toFixed(2)}" fill="${Dc(b,.2)}" opacity=".5"/>`}
+ [[33,42],[60,38],[72,62],[44,70],[54,55]].forEach(([x,y])=>{s+=`<path d="M${x-3} ${y}Q${x} ${y-2} ${x+3} ${y}" stroke="${Dc(b,.35)}" stroke-width="1.2" fill="none"/><path d="M${x-3} ${y+.8}Q${x} ${y-1} ${x+3} ${y+.8}" stroke="${Lc(a,.4)}" stroke-width=".6" fill="none"/>`});
+ return s+GL(36,44,8,12,.4,-30)},
+asparago:([a,b,c])=>{let s="";[30,42,54,66].forEach((x,i)=>{const col=i%2?c:a;const g=LGd(Lc(col,.25),Dc(col,.3),{x1:0,y1:0,x2:1,y2:0});s+=g.d+`<path d="M${x} 98L${x+.5} 26Q${x+4} 8 ${x+8} 26L${x+8.5} 98Z" fill="${g.u}"/>`;
+  for(let k=0;k<6;k++){const y=14+k*2.6;s+=`<path d="M${x+(k%2?1.5:6.5)} ${y+6}Q${x+4} ${y} ${x+(k%2?6.5:1.5)} ${y+5}" fill="${mixc(col,b,.5)}" stroke="${Dc(b,.2)}" stroke-width=".4"/>`}
+  [40,56,72,88].forEach((y,k)=>{s+=`<path d="M${x+(k%2?1:7.5)} ${y}l${k%2?-2:2} -4l${k%2?3:-3} 1Z" fill="${mixc(col,b,.6)}"/>`})});
+ return s+`<rect x="26" y="66" width="52" height="7" rx="2" fill="${Dc(b,.1)}"/><rect x="26" y="66" width="52" height="2" rx="1" fill="${Lc(b,.3)}"/>`},
+noce:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.25,k:.45});let s=g.d+`<path d="M50 12C28 12 16 34 18 56C20 80 36 92 50 92C64 92 80 80 82 56C84 34 72 12 50 12Z" fill="${g.u}"/>`;
+ for(let i=0;i<26;i++){const x=24+R(i,121)*52,y=20+R(i,122)*66;if(((x-50)/32)**2+((y-52)/40)**2>.9)continue;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(4+R(i,123)*4).toFixed(1)} ${(-3+R(i,124)*6).toFixed(1)} ${(7+R(i,125)*5).toFixed(1)} ${(-2+R(i,126)*4).toFixed(1)}" stroke="${Dc(b,.3)}" stroke-width="${(1+R(i,127)).toFixed(1)}" fill="none" opacity=".6"/><path d="M${x.toFixed(1)} ${(y-1).toFixed(1)}q4 -2 7 -1" stroke="${Lc(a,.35)}" stroke-width=".6" fill="none" opacity=".6"/>`}
+ return s+`<path d="M50 12C47 40 47 70 50 92" stroke="${Dc(b,.4)}" stroke-width="2.2" fill="none"/><path d="M51.5 13C49 40 49 70 51.5 91" stroke="${Lc(a,.35)}" stroke-width=".8" fill="none"/>`+GL(34,38,6,10,.35,-20)},
+castagna:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.3,k:.55});const gb=LGd(Lc(c,.1),Dc(c,.25),{x1:0,y1:0,x2:0,y2:1});let s=g.d+gb.d+`<path d="M50 12C40 22 17 40 17 64C17 82 32 90 50 90C68 90 83 82 83 64C83 40 60 22 50 12Z" fill="${g.u}"/>`;for(let i=0;i<7;i++){s+=`<path d="M${30+i*6} 30Q${28+i*7} 56 ${26+i*8} 78" stroke="${Dc(a,.3)}" stroke-width=".7" fill="none" opacity=".45"/>`}
+ return s+`<path d="M20 74Q50 94 80 74L82 82Q50 100 18 82Z" fill="${gb.u}"/>`+GL(36,46,8,16,.85,-25)+`<path d="M47 12L50 6L53 12Z" fill="${c}"/>`},
+cocco:([a,b,c])=>{const g=RG(a,{cx:.35,cy:.3,l:.2,k:.5});let s=g.d+`<circle cx="42" cy="52" r="32" fill="${g.u}"/>`;for(let i=0;i<70;i++){const t=R(i,131)*6.283,r=Math.sqrt(R(i,132))*30;const x=42+Math.cos(t)*r,y=52+Math.sin(t)*r;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(R(i,133)*4-2).toFixed(1)} ${(R(i,134)*5).toFixed(1)}" stroke="${R(i,135)>.5?Lc(a,.3):Dc(a,.35)}" stroke-width=".7" opacity=".7"/>`}
+ s+=[[34,30],[42,27],[38,36]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="2" fill="${Dc(c,.3)}"/>`).join("");
+ const gw=RG(b,{cx:.5,cy:.5,l:.1,k:.12,m:.7});return s+`<circle cx="70" cy="66" r="24" fill="${Dc(a,.2)}"/><circle cx="70" cy="66" r="21.5" fill="${Lc(a,.2)}"/>`+gw.d+`<circle cx="70" cy="66" r="20" fill="${gw.u}"/><circle cx="70" cy="66" r="13" fill="#e9eef2"/>`+GL(64,60,6,4,.7,-20)}
+};
+const art=(d,cls="")=>{const f2=SH2[d.sh];let body;if(f2){body=f2(d.col)}else{const gs=d.col.map(c=>RG(c,{l:.3,k:.4}));gs.forEach((g,i)=>{RAW[g.u]=d.col[i]});const f=SH[d.sh];body=gs.map(g=>g.d).join("")+(f?f(gs.map(g=>g.u)):C(50,52,34,gs[0].u))}
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(d.n)}" class="${cls}">${AO(50,95,34,4.5,.3)}${body}</svg>`};
 
 // ---- stato ----
 const st={c:"",q:"",now:false,fam:"",rich:"",sort:"n",cmp:[]};

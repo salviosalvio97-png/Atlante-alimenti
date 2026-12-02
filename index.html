@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alimenti">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Atlante di frutta e verdura</title>
+<title>Atlante degli alimenti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -127,13 +127,14 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>Atlante di frutta e verdura</h1>
-<p>Schede nutrizionali e organolettiche per 100 g di parte edibile, da tabelle di composizione scientifiche.</p>
+<h1>Atlante degli alimenti</h1>
+<p>Frutta, verdura e uova: schede nutrizionali e organolettiche per 100 g di parte edibile, dalle tabelle di composizione del CREA.</p>
 <div class="search"><input type="search" id="q" placeholder="Cerca per nome comune o scientifico…" aria-label="Cerca"></div>
 <div class="tabs" role="group" aria-label="Categoria">
 <button class="tab" data-c="" aria-pressed="true">Tutti</button>
 <button class="tab" data-c="f" aria-pressed="false">Frutta</button>
 <button class="tab" data-c="v" aria-pressed="false">Verdura e ortaggi</button>
+<button class="tab" data-c="u" aria-pressed="false">Uova</button>
 </div>
 </div></header>
 
@@ -308,9 +309,19 @@ const D=[
 {id:"sulmona",n:"Aglio rosso di Sulmona",s:"Allium sativum",f:"Amarillidacee",c:"v",p:"Bulbo",sh:"aglio",col:["#f0dce0","#a8586a","#6a8a3a"],v:[58, 62.5, 8.7, 1.3, 1, 0.97, 4, 345, 16, 19, 1.3, 10, 1, null],cr:"005003",crn:"Aglio Rosso di Sulmona",m:[6,8],o:["Tuniche esterne bianche, interne rosso-violacee","Molto intenso","Piccante e persistente","Croccante","Testa soda"],k:"In luogo asciutto per mesi, spesso a trecce.",u:"Come l'aglio comune; i “zolli” (scapi fiorali) si mangiano sott'olio.",w:"Presidio Slow Food. Si usa in pochi grammi.",wk:"Aglio rosso di Sulmona"},
 {id:"cappuccina",n:"Lattuga cappuccina",s:"Lactuca sativa var. capitata",f:"Asteracee",c:"v",p:"Foglia (cespo)",sh:"cavolo",col:["#b8dc7a","#8ac05a","#7ab04a"],v:[22, 92.2, 1.5, 0.2, 3, 3, 1.3, null, 53, null, 1.2, 27, 237, null],cr:"005420",crn:"Lattuga, a cappuccio, fresca",m:[4,10],o:["Cespo tondo a cappuccio, foglie tenere verde chiaro","Fresco","Dolce","Tenera, burrosa","Cuore compatto"],k:"In frigorifero 3–5 giorni.",u:"Insalate delicate, panini.",w:"Va lavata bene.",wk:"Lattuga cappuccina"},
 {id:"lattugataglio",n:"Lattuga da taglio",s:"Lactuca sativa var. crispa",f:"Asteracee",c:"v",p:"Foglia",sh:"lattuga",col:["#8ac84a","#5f9a3a","#2f6e2a"],v:[17, 95.6, 1.1, 0.1, 2.2, 2.2, 1.5, null, 46, null, 0.9, 59, 194, null],cr:"005430",crn:"Lattuga, da taglio, fresca",m:[3,10],o:["Foglie sciolte, verdi o rosse, lisce o increspate","Fresco","Delicato","Tenera","Foglie turgide"],k:"In frigorifero 2–3 giorni.",u:"Insalate, misticanze.",w:"Secondo il CREA ha molta vitamina C per un'insalata.",wk:"Lattuga da taglio"},
-{id:"lattughino",n:"Lattughino",s:"Lactuca sativa",f:"Asteracee",c:"v",p:"Foglia giovane",sh:"spinacio",col:["#8ac84a","#a83a4a","#2f6e2a"],v:[16, 94.6, 1.5, 0.2, 1.4, 1.4, 1.6, 220, 38, 21, 0.5, 20, null, null],cr:"005435",crn:"Lattughino, fresco",m:[1,12],o:["Piccole foglie giovani verdi e rosse","Fresco","Delicato","Tenerissimo","Foglie croccanti, senza parti appassite"],k:"In frigorifero 2–3 giorni.",u:"Misticanze, contorni crudi.",w:"Le insalate in busta (IV gamma) vanno consumate entro la scadenza e tenute in frigorifero.",wk:"Lactuca sativa"}
+{id:"lattughino",n:"Lattughino",s:"Lactuca sativa",f:"Asteracee",c:"v",p:"Foglia giovane",sh:"spinacio",col:["#8ac84a","#a83a4a","#2f6e2a"],v:[16, 94.6, 1.5, 0.2, 1.4, 1.4, 1.6, 220, 38, 21, 0.5, 20, null, null],cr:"005435",crn:"Lattughino, fresco",m:[1,12],o:["Piccole foglie giovani verdi e rosse","Fresco","Delicato","Tenerissimo","Foglie croccanti, senza parti appassite"],k:"In frigorifero 2–3 giorni.",u:"Misticanze, contorni crudi.",w:"Le insalate in busta (IV gamma) vanno consumate entro la scadenza e tenute in frigorifero.",wk:"Lactuca sativa"},
+{id:"uovo",n:"Uovo di gallina",s:"Gallus gallus domesticus",f:"Uova di gallina",c:"u",p:"Uovo intero (albume e tuorlo)",sh:"uovo",col:["#d8a070","#b07848","#f2c230"],v:[128,77.1,12.4,8.7,"tr","tr",0,133,48,13,1.5,0,225,51],x:[358,137,210,1.2,5.8,0.3],pe:91,pz:50,cr:"181100",crn:"Uova di gallina, intero",guide:1,o:["Guscio bianco o bruno a seconda della razza della gallina; tuorlo dal giallo paglierino all'arancio, secondo l'alimentazione (mais, erba, carotenoidi)","Delicato; l'uovo vecchio sviluppa odore solforato","Sapido e delicato; il tuorlo è più ricco e burroso","Albume denso e gelatinoso attorno al tuorlo nell'uovo fresco, più liquido nel vecchio","Aperto nel piatto, tuorlo alto e bombato e albume denso e compatto; in acqua l'uovo fresco va a fondo e si adagia orizzontale"],k:"In frigorifero, nella sua confezione, lontano da cibi odorosi; consumare entro il termine indicato (28 giorni dalla deposizione). Non lavare le uova prima di conservarle.",u:"Alla coque, sode, in camicia, frittate, pasta fresca, carbonara, maionese, dolci e impasti.",w:"Le uova sono tra i 14 allergeni da dichiarare per legge. Crude o poco cotte possono trasmettere salmonella: per bambini piccoli, donne in gravidanza, anziani e immunodepressi meglio cuocerle finché tuorlo e albume sono sodi. Il colesterolo è concentrato nel tuorlo.",wk:"Uovo (alimento)",cats:["Chicken eggs"],q:"chicken egg"},
+{id:"albume",n:"Albume d'uovo",s:"Gallus gallus domesticus",f:"Uova di gallina",c:"u",p:"Parte dell'uovo (chiara)",sh:"albume",col:["#f2efe6","#d8d2c0","#f2c230"],v:[43,87.7,10.7,"tr","tr","tr",0,135,7,12,0.1,0,0,8],x:[0,179,15,0.26,3.2,0.27],pe:100,pz:35,cr:"182010",crn:"Uova di gallina, albume",o:["Trasparente da crudo, bianco opaco da cotto","Neutro","Neutro, leggermente sapido","Gelatinoso e filante da crudo; montato diventa una spuma soda","Nell'uovo fresco l'albume denso resta compatto attorno al tuorlo"],k:"Separato, in frigorifero in un contenitore chiuso 2–3 giorni; si congela bene.",u:"Meringhe, albumi montati a neve per soufflé e dolci, chiarificare i brodi, frittate leggere.",w:"Quasi solo proteine e acqua: niente grassi né colesterolo. Da crudo contiene avidina, che lega la biotina: la cottura la disattiva. Allergene.",wk:"Albume",cats:["Egg whites"],q:"egg white"},
+{id:"tuorlo",n:"Tuorlo d'uovo",s:"Gallus gallus domesticus",f:"Uova di gallina",c:"u",p:"Parte dell'uovo (rosso)",sh:"tuorlo",col:["#f2b21e","#e08a10","#f2efe6"],v:[325,53.5,15.8,29.1,"tr","tr",0,90,116,14,4.9,0,640,149],x:[1232,43,586,2.14,9.6,0.35],pe:100,pz:15,cr:"183010",crn:"Uova di gallina, tuorlo",o:["Dal giallo pallido all'arancio intenso, secondo l'alimentazione della gallina","Delicato, di burro","Ricco, sapido","Cremoso; cotto diventa sodo e farinoso","Alto e bombato, la membrana non si rompe facilmente"],k:"Separato, coperto d'acqua in frigorifero 1–2 giorni.",u:"Pasta fresca, carbonara, maionese, zabaione, crema pasticcera, besciamelle e salse.",w:"Contiene quasi tutto il colesterolo, i grassi e le vitamine dell'uovo, oltre a luteina e zeaxantina. Le preparazioni con tuorlo crudo (maionese, tiramisù) vanno fatte con uova freschissime e conservate in frigorifero. Allergene.",wk:"Tuorlo",cats:["Egg yolks"],q:"egg yolk"},
+{id:"uovosodo",n:"Uovo sodo o alla coque",s:"Gallus gallus domesticus",f:"Uova di gallina",c:"u",p:"Uovo intero cotto nel guscio",sh:"sodo",col:["#f2efe6","#f2b21e","#d8a070"],v:[128,77.1,12.4,8.7,"tr","tr",0,null,null,null,null,0,null,null],x:[358,null,null,null,null,null],pe:100,pz:50,cr:"181105",crn:"Uova di gallina, intero, cotto, alla coque o sodo",o:["Albume bianco, tuorlo giallo (sodo) o liquido (coque)","Leggermente solforato","Delicato","Albume elastico; tuorlo fondente o farinoso","Un alone verdastro attorno al tuorlo indica cottura troppo lunga"],k:"Sodo, col guscio, in frigorifero fino a una settimana; sgusciato entro 2 giorni.",u:"Coque 3–4 minuti, barzotto 6, sodo 8–9 minuti da quando l'acqua bolle; insalate, uova ripiene, insalata russa.",w:"Il CREA non riporta minerali e vitamine per l'uovo cotto: sono simili a quelli dell'uovo crudo, tranne alcune vitamine che calano con la cottura. L'alone verde è solfuro di ferro: innocuo.",wk:"Uovo sodo",cats:["Boiled eggs"],q:"boiled egg"},
+{id:"uovostrapazzato",n:"Uova strapazzate o frittata",s:"Gallus gallus domesticus",f:"Uova di gallina",c:"u",p:"Uovo intero cotto in padella",sh:"strapazzato",col:["#f2c83a","#e0a01a","#f6e8a0"],v:[150,73.1,14.6,10.2,"tr","tr",0,null,null,null,null,0,null,57],x:[436,null,null,null,null,null],pe:100,pz:50,cr:"181117",crn:"Uova di gallina, intero, cotto, a frittata o strapazzato",o:["Giallo uniforme","Di uovo cotto e burro","Sapido","Cremose se tolte presto dal fuoco, asciutte se cotte a lungo","Ancora lucide e morbide quando si tolgono dal fuoco"],k:"In frigorifero 1–2 giorni.",u:"Uova strapazzate, frittate con verdure, tortilla.",w:"I valori CREA si riferiscono all'uovo cotto senza grassi aggiunti: olio o burro aumentano le calorie. Cuocere bene per le persone a rischio di salmonella.",wk:"Uova strapazzate",cats:["Scrambled eggs"],q:"scrambled eggs"},
+{id:"uovoanatra",n:"Uovo d'anatra",s:"Anas platyrhynchos domesticus",f:"Uova di altre specie",c:"u",p:"Uovo intero",sh:"uovo",col:["#e6ece6","#b8c4c0","#f2a81e"],v:[190,70.9,12.2,15.4,0.7,0.7,0,129,57,null,2.8,0,360,null],x:[null,122,195,null,null,0.3],pe:88,pz:50,cr:"180010",crn:"Uova di anatra, intero",o:["Più grande di quello di gallina (70–90 g), guscio bianco o azzurrino e spesso; tuorlo grande e arancione","Più intenso","Saporito, più grasso","Albume più elastico e gommoso da cotto","Guscio integro e pulito"],k:"In frigorifero, si conserva un po' più a lungo grazie al guscio spesso.",u:"Pasta fresca e dolci (rende impasti più ricchi), uova sode, cucina asiatica.",w:"Più rischio di salmonella dell'uovo di gallina: consumarlo sempre ben cotto. Più grassi e calorie. Le norme UE su categorie e codici riguardano solo le uova di gallina.",wk:"Uovo d'anatra",cats:["Duck eggs"],q:"duck egg"},
+{id:"uovooca",n:"Uovo d'oca",s:"Anser anser domesticus",f:"Uova di altre specie",c:"u",p:"Uovo intero",sh:"uovo",col:["#f4f2ea","#d0ccbc","#f2a81e"],v:[189,69.7,13.8,14.4,1.0,1.0,0,null,52,null,2.6,0,330,null],x:[null,null,200,null,null,0.3],pe:87,pz:50,cr:"185010",crn:"Uova di oca, intero",o:["Molto grande (140–200 g), guscio bianco, spesso e duro; tuorlo grande","Intenso","Saporito e grasso","Albume più denso","Guscio integro e pulito"],k:"In frigorifero; disponibile soprattutto in primavera, quando le oche depongono.",u:"Frittate, pasta fresca, dolci; uno equivale a 2–3 uova di gallina.",w:"Va consumato ben cotto. Il CREA ha pochi dati di minerali.",wk:"Uovo d'oca",cats:["Goose eggs"],q:"goose egg"},
+{id:"uovotacchina",n:"Uovo di tacchina",s:"Meleagris gallopavo",f:"Uova di altre specie",c:"u",p:"Uovo intero",sh:"uovo",col:["#efe2cc","#a8784a","#f2b21e"],v:[147,72.6,12.8,10.2,1.0,1.0,0,null,50,null,2.5,0,225,null],x:[null,null,200,null,null,0.3],pe:87,pz:50,cr:"189010",crn:"Uova di tacchina, intero",o:["Più grande di quello di gallina (80–90 g), guscio crema punteggiato di bruno","Simile all'uovo di gallina","Delicato, più cremoso","Simile all'uovo di gallina","Guscio integro"],k:"In frigorifero.",u:"Come l'uovo di gallina; raro in commercio.",w:"Si trova poco perché le tacchine depongono poche uova e sono allevate soprattutto per la carne. Va consumato ben cotto.",wk:"Meleagris gallopavo",cats:["Turkey eggs"],q:"turkey egg"}
 ];
 const NUT=[["Calorie","kcal"],["Acqua","g"],["Proteine","g"],["Grassi","g"],["Carboidrati disponibili","g"],["di cui zuccheri","g"],["Fibra","g"],["Potassio","mg",2000],["Calcio","mg",800],["Magnesio","mg",375],["Ferro","mg",14],["Vitamina C","mg",80],["Vitamina A","µg",800],["Folati","µg",200]];
+const NUTX=[["Colesterolo","mg"],["Sodio","mg"],["Fosforo","mg",700],["Zinco","mg",10],["Selenio","µg",55],["Riboflavina (B2)","mg",1.4]];
+const CAT={f:"Frutta",v:"Verdura e ortaggi",u:"Uova"};
 const MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -318,7 +329,7 @@ const val=x=>x===null||x===undefined?null:x==="tr"?0:x;
 const fmt=x=>x===null||x===undefined?"n.d.":x==="tr"?"tracce":x>=100?Math.round(x).toString():x>=10?(Math.round(x*10)/10).toString().replace(".",","):(Math.round(x*100)/100).toString().replace(".",",");
 const inSeason=(d,mo)=>{if(!d.m)return false;const[a,b]=d.m;return a<=b?mo>=a&&mo<=b:mo>=a||mo<=b};
 const pct=(d,i)=>{const x=val(d.v[i]);if(x===null)return null;return i===6?x/25*100:NUT[i][2]?x/NUT[i][2]*100:0};
-const lc=s=>s[0].toLowerCase()+s.slice(1);const claims=d=>{const r=[];[11,12,13,7,8,9,10].forEach(i=>{const p=pct(d,i)||0;if(p>=30)r.push(["Ricco di "+lc(NUT[i][0]),1]);else if(p>=15)r.push(["Fonte di "+lc(NUT[i][0]),0])});if(val(d.v[6])>=6)r.push(["Ricco di fibra",1]);else if(val(d.v[6])>=3)r.push(["Fonte di fibra",0]);return r};
+const lc=s=>s[0].toLowerCase()+s.slice(1);const claims=d=>{const r=[];[11,12,13,7,8,9,10].forEach(i=>{const p=pct(d,i)||0;if(p>=30)r.push(["Ricco di "+lc(NUT[i][0]),1]);else if(p>=15)r.push(["Fonte di "+lc(NUT[i][0]),0])});(d.x||[]).forEach((x,i)=>{const R=NUTX[i][2];if(!R||x===null)return;const p=x/R*100;if(p>=30)r.push(["Ricco di "+lc(NUTX[i][0]),1]);else if(p>=15)r.push(["Fonte di "+lc(NUTX[i][0]),0])});if(val(d.v[6])>=6)r.push(["Ricco di fibra",1]);else if(val(d.v[6])>=3)r.push(["Fonte di fibra",0]);return r};
 const tint=c=>`color-mix(in srgb, ${c} 18%, var(--bg))`;
 
 // ---- illustrazioni stilizzate (viewBox 100x100) ----
@@ -412,6 +423,11 @@ peperoncino:([a,b,c])=>[[-16,0],[14,10]].map(([r,dx])=>`<g transform="rotate(${r
 prezzemolo:([a,b,c])=>[-30,-12,6,24].map((r,i)=>`<g transform="rotate(${r} 50 96)">${S("M50 96L50 30",c,2.5)}${[[50,22],[42,32],[58,32]].map(([x,y])=>P(`M${x} ${y+8}C${x-8} ${y+4} ${x-8} ${y-6} ${x-2} ${y-8}C${x} ${y-12} ${x+6} ${y-10} ${x+4} ${y-6}C${x+10} ${y-4} ${x+8} ${y+6} ${x} ${y+8}Z`,i%2?a:b)).join("")}</g>`).join(""),
 rosmarino:([a,b,c])=>[[-18,0],[10,1]].map(([r])=>`<g transform="rotate(${r} 50 94)">${S("M50 94L50 10",c,2.5)}${range(14).map(k=>{const y=16+k*5.5,s=k%2?1:-1;return P(`M50 ${y}L${50+s*16} ${y-6}L${50+s*15} ${y-3}Z`,k%3?a:b)}).join("")}</g>`).join(""),
 borlotti:([a,b,c])=>P("M8 56C26 30 70 26 92 38C82 58 40 72 8 56Z",c)+range(6).map(i=>S(`M${20+i*12} ${44-i*2}l6 10`,b,2)).join("")+[28,44,60,74].map((x,i)=>E(x,50-i*2.5,8,6,a)+S(`M${x-6} ${48-i*2.5}q6 -3 12 2`,b,1.4)+S(`M${x-4} ${53-i*2.5}q5 -2 9 1`,b,1.2)).join(""),
+uovo:([a,b,c])=>P("M50 10C30 10 18 42 18 62C18 82 32 94 50 94C68 94 82 82 82 62C82 42 70 10 50 10Z",a)+P("M62 22C74 36 80 56 78 70C74 84 62 90 52 92C66 86 74 72 72 56C70 42 66 30 62 22Z",b,'opacity=".45"')+range(6).map(i=>C(30+(i*17)%40,40+(i*13)%40,1,b,'opacity=".35"')).join("")+HL(36,42,6,14),
+albume:([a,b,c])=>P("M14 58C10 40 30 30 46 34C58 24 80 30 86 46C94 62 80 82 60 80C46 90 22 84 14 70C10 66 12 62 14 58Z",a)+P("M14 58C10 40 30 30 46 34C38 40 24 46 18 62Z",b,'opacity=".5"')+P("M60 46C70 44 78 52 74 60",'none','stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"'),
+tuorlo:([a,b,c])=>E(50,64,34,22,c)+C(50,54,24,a)+P("M50 30C66 30 74 42 74 54C74 68 64 78 50 78C62 72 68 62 66 50C64 40 58 32 50 30Z",b,'opacity=".5"')+E(42,46,7,5,"#fff",'opacity=".55" transform="rotate(-25 42 46)"'),
+sodo:([a,b,c])=>[[32,-12],[68,12]].map(([x,r])=>`<g transform="rotate(${r} ${x} 58)">${P(`M${x} 22C${x-18} 22 ${x-24} 46 ${x-24} 62C${x-24} 80 ${x-14} 90 ${x} 90C${x+14} 90 ${x+24} 80 ${x+24} 62C${x+24} 46 ${x+18} 22 ${x} 22Z`,a)}${C(x,62,12,b)}${C(x-3,58,3,"#fff",'opacity=".4"')}</g>`).join(""),
+strapazzato:([a,b,c])=>E(50,72,40,14,"#e8e4dc")+E(50,70,34,10,"#f6f4ee")+[[34,62,11],[50,56,13],[66,62,11],[42,70,10],[58,70,10],[50,64,9]].map(([x,y,r],i)=>P(`M${x-r} ${y}C${x-r} ${y-r*.9} ${x-r*.2} ${y-r} ${x} ${y-r*.7}C${x+r*.4} ${y-r} ${x+r} ${y-r*.6} ${x+r} ${y}C${x+r*.6} ${y+r*.6} ${x-r*.6} ${y+r*.6} ${x-r} ${y}Z`,i%2?b:a)).join("")+C(44,54,2,"#fff",'opacity=".6"')+C(60,58,2,"#fff",'opacity=".6"'),
 porro:([a,b,c])=>P("M42 96L42 44L58 44L58 96Z",a)+S("M44 92L40 98M50 94L50 99M56 92L60 98",'#b9a98a',1.4)+P("M42 46L30 4L46 40Z",c)+P("M58 46L70 4L54 40Z",c)+P("M44 46L50 2L56 46Z",b)+P("M42 44L58 44L58 54L42 54Z",b,'opacity=".35"')
 };
 const art=(d,cls="")=>{const f=SH[d.sh];return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(d.n)}" class="${cls}">${E(50,95,30,3.5,"#000",'opacity=".12"')}${f?f(d.col):C(50,52,34,d.col[0])}</svg>`};
@@ -422,7 +438,7 @@ try{st.cmp=JSON.parse(localStorage.getItem("afv-cmp")||"[]").filter(id=>D.some(d
 const save=()=>{try{localStorage.setItem("afv-cmp",JSON.stringify(st.cmp))}catch(e){}};
 const mo=new Date().getMonth()+1;
 const fams=[...new Set(D.map(d=>d.f))].sort((a,b)=>a.localeCompare(b,"it"));
-$("#tot").textContent=D.length+" alimenti: "+D.filter(d=>d.c==="f").length+" di frutta e frutta secca, "+D.filter(d=>d.c==="v").length+" tra verdure, ortaggi, legumi freschi ed erbe aromatiche.";
+$("#tot").textContent=D.length+" alimenti: "+D.filter(d=>d.c==="f").length+" di frutta e frutta secca, "+D.filter(d=>d.c==="v").length+" tra verdure, ortaggi, legumi freschi ed erbe aromatiche, "+D.filter(d=>d.c==="u").length+" tipi di uova.";
 $("#fam").innerHTML='<option value="">Tutte le famiglie</option>'+fams.map(f=>`<option>${esc(f)}</option>`).join("");
 
 function list(){
@@ -435,25 +451,33 @@ function list(){
   $("#grid").innerHTML=r.length?r.map(d=>`<button class="tile" data-id="${d.id}"><div class="pic" style="background:${tint(d.col[0])}">${art(d)}</div><b>${esc(d.n)}</b><small>${d.v[0]} kcal · ${esc(d.f)}</small></button>`).join(""):'<p class="empty">Nessun alimento corrisponde ai filtri.</p>';
 }
 
+const EGG=`<div class="sec"><h3>Etichetta, categorie e freschezza</h3>
+<div class="cols">
+<div class="box"><h4>Il codice sul guscio</h4>Esempio: <b>1 IT 015 MI 123</b><br>La prima cifra è il metodo di allevamento: <b>0</b> biologico, <b>1</b> all'aperto, <b>2</b> a terra, <b>3</b> in gabbia (arricchita). Poi la sigla del paese (IT), il codice ISTAT del comune, la sigla della provincia e il numero dell'allevamento.</div>
+<div class="box"><h4>Categorie di qualità</h4><b>Categoria A</b> (uova fresche): per il consumo diretto, né lavate né pulite, camera d'aria fino a 6 mm. <b>Extra</b> o <b>extra fresche</b>: categoria A fino al 9° giorno dalla deposizione, camera d'aria fino a 4 mm. <b>Categoria B</b>: di seconda qualità, destinate all'industria alimentare.</div>
+<div class="box"><h4>Classi di peso (categoria A)</h4><b>XL</b> grandissime: 73 g e oltre<br><b>L</b> grandi: da 63 a meno di 73 g<br><b>M</b> medie: da 53 a meno di 63 g<br><b>S</b> piccole: meno di 53 g</div>
+<div class="box"><h4>Scadenza</h4>Il termine minimo di conservazione è di 28 giorni dalla data di deposizione; i negozi devono ritirarle dalla vendita 7 giorni prima. Il colore del guscio dipende dalla razza, non dalla qualità né dalla freschezza.</div>
+</div><p class="note">Norme UE di commercializzazione delle uova di gallina: Reg. (UE) 2023/2465, che ha sostituito il Reg. (CE) 589/2008.</p></div>`;
 function detail(d){
   const inC=st.cmp.includes(d.id);
   const macro=[0,1,2,3,4,5,6].map(i=>`<div class="m"><span>${NUT[i][0]}</span><strong>${fmt(d.v[i])}${d.v[i]===null||d.v[i]==="tr"?"":" "+NUT[i][1]}</strong></div>`).join("");
   const uf=d.uf||[];const mk=i=>uf.includes(i)?'<sup title="USDA">U</sup>':"";
-  const bars=[11,12,13,7,8,9,10,6].map(i=>{const p=pct(d,i);return `<div class="bar"><span>${NUT[i][0]}${mk(i)}</span><div class="t"><i class="${p>=30?"hi":""}" style="width:${p===null?0:Math.min(100,p).toFixed(1)}%"></i></div><span class="v">${p===null?"n.d.":`${fmt(d.v[i])}${d.v[i]==="tr"?"":" "+NUT[i][1]} · ${Math.round(p)}%`}</span></div>`}).join("");
+  const bars=(d.c==="u"?[11,12,13,7,8,9,10]:[11,12,13,7,8,9,10,6]).map(i=>{const p=pct(d,i);return `<div class="bar"><span>${NUT[i][0]}${mk(i)}</span><div class="t"><i class="${p>=30?"hi":""}" style="width:${p===null?0:Math.min(100,p).toFixed(1)}%"></i></div><span class="v">${p===null?"n.d.":`${fmt(d.v[i])}${d.v[i]==="tr"?"":" "+NUT[i][1]} · ${Math.round(p)}%`}</span></div>`}).join("");
+  const xb=(d.x||[]).map((x,i)=>{const n=NUTX[i];if(!n[2])return `<div class="bar"><span>${n[0]}</span><div></div><span class="v">${fmt(x)}${x===null?"":" "+n[1]}</span></div>`;const p=x===null?null:x/n[2]*100;return `<div class="bar"><span>${n[0]}</span><div class="t"><i class="${p>=30?"hi":""}" style="width:${p===null?0:Math.min(100,p).toFixed(1)}%"></i></div><span class="v">${p===null?"n.d.":`${fmt(x)} ${n[1]} · ${Math.round(p)}%`}</span></div>`}).join("");
   const cal=d.m?MESI.map((m,i)=>`<div class="${inSeason(d,i+1)?"on":""}">${m}</div>`).join(""):"";
-  const L=["Colore","Aroma","Sapore","Consistenza","Come riconoscerlo maturo"];
+  const L=["Colore","Aroma","Sapore","Consistenza",d.c==="u"?"Come riconoscerlo fresco":"Come riconoscerlo maturo"];
   $("#vw").innerHTML=`
   <button class="back" id="back">← Tutti gli alimenti</button>
   <div class="hero"><div class="pic" style="background:${tint(d.col[0])}">${art(d)}</div>
   <div><h2>${esc(d.n)}</h2><p class="sci">${esc(d.s)}</p>
-  <div class="tags"><span class="tag">${d.c==="f"?"Frutta":"Verdura e ortaggi"}</span><span class="tag">${esc(d.f)}</span><span class="tag">${esc(d.p)}</span>${d.m&&inSeason(d,mo)?'<span class="tag hot">Di stagione ora</span>':""}</div>
+  <div class="tags"><span class="tag">${CAT[d.c]}</span><span class="tag">${esc(d.f)}</span><span class="tag">${esc(d.p)}</span>${d.m&&inSeason(d,mo)?'<span class="tag hot">Di stagione ora</span>':""}</div>
   <div class="tags">${claims(d).map(([t,h])=>`<span class="tag${h?" hot":""}">${esc(t)}</span>`).join("")}</div>
   <button class="btn${inC?" on":""}" id="addC">${inC?"✓ Nel confronto":"+ Aggiungi al confronto"}</button></div></div>
   <div class="sec"><h3>Foto</h3><div id="gal" data-id="${d.id}"><p class="phmsg">Caricamento foto da Wikimedia Commons…</p></div><p class="note">Foto da Wikimedia Commons: prima l'immagine scelta su Wikidata, poi quelle premiate da Commons per qualità. Tocca una foto per ingrandirla.</p></div>
-  <div class="sec"><h3>Valori nutrizionali</h3><p class="note">Per 100 g di parte edibile, crudo (frutta secca: come venduta), dalla voce CREA indicata in fondo alla scheda.</p><div class="macros">${macro}</div></div>
-  <div class="sec"><h3>Vitamine, minerali e fibra</h3><p class="note">Quantità per 100 g e percentuale del valore di riferimento giornaliero. In rosso dal 30% in su. “n.d.”: dato non presente nella fonte.${uf.length?" U: dato USDA, assente nelle tabelle CREA.":""}</p><div class="bars">${bars}</div></div>
+  <div class="sec"><h3>Valori nutrizionali</h3><p class="note">Per 100 g di parte edibile, crudo (frutta secca: come venduta), dalla voce CREA indicata in fondo alla scheda.${d.pz?` Parte edibile ${d.pe}%${d.c==="u"&&d.pe<100?" (senza guscio)":""}; porzione di riferimento CREA ${d.pz} g.`:""}</p><div class="macros">${macro}</div></div>
+  <div class="sec"><h3>${d.c==="u"?"Vitamine, minerali e altri nutrienti":"Vitamine, minerali e fibra"}</h3><p class="note">Quantità per 100 g e percentuale del valore di riferimento giornaliero. In rosso dal 30% in su. “n.d.”: dato non presente nella fonte.${uf.length?" U: dato USDA, assente nelle tabelle CREA.":""}</p><div class="bars">${bars}${xb}</div></div>
   <div class="sec"><h3>Profilo organolettico</h3><dl class="org">${d.o.map((t,i)=>`<dt>${L[i]}</dt><dd>${esc(t)}</dd>`).join("")}</dl></div>
-  <div class="sec"><h3>Stagionalità in Italia</h3>${d.sec?`<p class="note">${d.m?"Mesi di raccolta. ":""}Come frutta secca si trova tutto l'anno.</p>`:""}${d.m?`<div class="cal">${cal}</div>`:(d.sec?"":`<p>Prodotto soprattutto d'importazione, disponibile tutto l'anno.</p>`)}</div>
+  ${d.c==="u"?`<div class="sec"><h3>Disponibilità</h3><p>Disponibili tutto l'anno.</p></div>`+(d.guide?EGG:""):`<div class="sec"><h3>Stagionalità in Italia</h3>${d.sec?`<p class="note">${d.m?"Mesi di raccolta. ":""}Come frutta secca si trova tutto l'anno.</p>`:""}${d.m?`<div class="cal">${cal}</div>`:(d.sec?"":`<p>Prodotto soprattutto d'importazione, disponibile tutto l'anno.</p>`)}</div>`}
   <div class="sec cols"><div class="box"><h4>Conservazione</h4>${esc(d.k)}</div><div class="box"><h4>In cucina</h4>${esc(d.u)}</div><div class="box warn"><h4>Avvertenze</h4>${esc(d.w)}</div></div>
   <p class="note sec">Fonte dei valori: CREA, Tabelle di composizione degli alimenti, voce <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${d.cr}">${esc(d.crn)} (${d.cr})</a>${d.us?`; per i dati segnati con U, <a href="https://fdc.nal.usda.gov/food-details/${d.us}/nutrients">USDA FoodData Central (${d.us})</a>`:""}. Le informazioni non sostituiscono il parere di medico o dietista.</p>`;
   $("#back").onclick=()=>{location.hash=""};
@@ -475,9 +499,9 @@ async function photos(d){
  const taxon=d.s.replace(/ (var|subsp)\. .*/,"");
  // l'alimento (es. "Mela", il frutto) e la specie botanica (Malus domestica)
  const q=`SELECT ?img ?cat ?k WHERE { { ?t wdt:P225 ${JSON.stringify(taxon)} . BIND("t" AS ?k) } UNION { ?t rdfs:label ${JSON.stringify(d.n)}@it . ?t wdt:P373 [] . BIND("f" AS ?k) } OPTIONAL{?t wdt:P18 ?img} OPTIONAL{?t wdt:P373 ?cat} }`;
- const pf=new Set(),pt=new Set(),cats=[];
- try{const w=await getJ("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q));for(const b of w.results.bindings){const f=b.k&&b.k.value==="f";if(b.img)(f?pf:pt).add(fname(b.img.value));if(b.cat&&!cats.includes(b.cat.value)){if(f)cats.unshift(b.cat.value);else cats.push(b.cat.value)}}}catch(e){}
- if(!cats.includes(taxon))cats.push(taxon);
+ const pf=new Set(),pt=new Set(),cats=[...(d.cats||[])];
+ if(!d.cats)try{const w=await getJ("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q));for(const b of w.results.bindings){const f=b.k&&b.k.value==="f";if(b.img)(f?pf:pt).add(fname(b.img.value));if(b.cat&&!cats.includes(b.cat.value)){if(f)cats.unshift(b.cat.value);else cats.push(b.cat.value)}}}catch(e){}
+ if(!d.cats&&!cats.includes(taxon))cats.push(taxon);
  const API="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo|categories&iiprop=url|extmetadata|size|mime&iiurlwidth=640&cllimit=max";
  const files=new Map();
  const add=(pages,base)=>{for(const p of Object.values(pages||{})){const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/image\/(jpeg|png|webp)/.test(ii.mime||"")||(ii.width||0)<500||BADPH.test(p.title||""))continue;
@@ -490,7 +514,7 @@ async function photos(d){
  const ps=[...pf,...pt];
  if(ps.length){try{const r=await getJ(API+"&titles="+encodeURIComponent(ps.map(t=>"File:"+t).join("|")));add(r.query&&r.query.pages,2)}catch(e){}}
  if(d.q){try{const r=await getJ(API+"&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch="+encodeURIComponent(d.q));add(r.query&&r.query.pages,4)}catch(e){}}
- if(files.size<3)for(const n of [taxon,d.n]){try{const r=await getJ(API+"&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch="+encodeURIComponent('intitle:"'+n+'"'));add(r.query&&r.query.pages,0)}catch(e){}}
+ if(files.size<3&&!d.cats)for(const n of [taxon,d.n]){try{const r=await getJ(API+"&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch="+encodeURIComponent('intitle:"'+n+'"'));add(r.query&&r.query.pages,0)}catch(e){}}
  const out=[...files.values()].sort((a,b)=>b.sc-a.sc).slice(0,MAXPH);
  if(out.length){PHCACHE[d.id]=out;try{localStorage.setItem(key,JSON.stringify(out))}catch(e){}}
  return out}
@@ -529,7 +553,7 @@ function compare(){
   if(ds.length<2){$("#vw").innerHTML='<button class="back" id="back">← Tutti gli alimenti</button><h2>Confronto</h2><p class="empty">Aggiungi almeno due alimenti al confronto dalla loro scheda.</p>';$("#back").onclick=()=>{location.hash=""};return}
   const rows=NUT.map((n,i)=>{const vals=ds.map(d=>d.v[i]);const nn=vals.map(val).filter(x=>x!==null);const best=i===0||i===3||i===5||nn.length<2?null:Math.max(...nn);return `<tr><td>${n[0]} (${n[1]})</td>${vals.map(v=>`<td class="${best!==null&&val(v)===best?"best":""}">${fmt(v)}</td>`).join("")}</tr>`}).join("");
   $("#vw").innerHTML=`<button class="back" id="back">← Tutti gli alimenti</button><h2>Confronto</h2><p class="note">Per 100 g di parte edibile. In rosso il valore più alto per ciascun nutriente.</p>
-  <div class="scroll sec" style="margin-top:12px"><table><thead><tr><th></th>${ds.map(d=>`<th>${art(d)}${esc(d.n)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  <div class="scroll sec" style="margin-top:12px"><table><thead><tr><th></th>${ds.map(d=>`<th>${art(d)}${esc(d.n)}</th>`).join("")}</tr></thead><tbody>${rows}${ds.some(d=>d.x)?NUTX.map((n,i)=>`<tr><td>${n[0]} (${n[1]})</td>${ds.map(d=>`<td>${d.x?fmt(d.x[i]):"n.d."}</td>`).join("")}</tr>`).join(""):""}</tbody></table></div>`;
   $("#back").onclick=()=>{location.hash=""};
 }
 
@@ -540,7 +564,7 @@ function route(){
   const h=location.hash.slice(1);const d=D.find(x=>x.id===h);
   document.body.classList.toggle("detail",!!d);document.body.classList.toggle("compare",h==="confronta");
   if(d)detail(d);else if(h==="confronta")compare();else list();
-  closeLB();document.title=d?d.n+" · Atlante di frutta e verdura":"Atlante di frutta e verdura";
+  closeLB();document.title=d?d.n+" · Atlante degli alimenti":"Atlante degli alimenti";
   tray();window.scrollTo(0,0);
 }
 

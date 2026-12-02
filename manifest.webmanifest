@@ -1,7 +1,7 @@
 {
-  "name": "Atlante di frutta e verdura",
+  "name": "Atlante degli alimenti",
   "short_name": "Alimenti",
-  "description": "Schede nutrizionali e organolettiche di frutta, verdura e ortaggi da fonti scientifiche. Funziona anche offline.",
+  "description": "Schede nutrizionali e organolettiche di frutta, verdura, ortaggi e uova da fonti scientifiche. Funziona anche offline.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",

@@ -172,6 +172,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 Valori per 100 g di parte edibile, alimento crudo, dalle Tabelle di composizione degli alimenti del CREA (alimentinutrizione.it, aggiornamento 2019), verificati voce per voce. I dati che il CREA non riporta compaiono come “n.d.” oppure, segnati con U, da USDA FoodData Central (SR Legacy). Carboidrati “disponibili”, cioè senza la fibra.
 Percentuali sui valori nutritivi di riferimento (VNR) del Reg. UE 1169/2011; “fonte di” ≥15% e “ricco di” ≥30% del VNR per 100 g, come nel Reg. CE 1924/2006 (fibra: 3 g e 6 g).
 Foto da Wikimedia Commons con i rispettivi autori e licenze. <span id="tot"></span>
+<p class="note"><span id="ver"></span> Se non vedi le ultime novità: <button type="button" id="updbtn">Aggiorna l'app</button> (le foto già scaricate restano).</p>
 <div class="dl" id="dlbox" hidden><p><b>Foto per l'uso offline.</b> Scarica in una volta le foto principali di tutti gli alimenti (3 per alimento), così le vedi anche senza rete. Serve una connessione, meglio il Wi-Fi.</p><button type="button" id="dlbtn">Scarica le foto</button> <span id="dlout" class="note"></span></div>
 </div></footer>
 
@@ -934,6 +935,22 @@ window.addEventListener("hashchange",route);
 route();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>
+const APPVER="v13 · 2 dicembre 2026";
+document.getElementById("ver").textContent="Versione "+APPVER+".";
+if("serviceWorker" in navigator){
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});
+    chk();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()});
+  }).catch(()=>{}));
+}
+document.getElementById("updbtn").addEventListener("click",async()=>{
+  try{const rs=await navigator.serviceWorker?.getRegistrations();if(rs)await Promise.all(rs.map(r=>r.unregister()));
+  const ks=await caches.keys();await Promise.all(ks.filter(k=>/^alimenti-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+"?u="+Date.now());
+});
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const V="alimenti-v10",IMG="alimenti-foto-v1",API="alimenti-api-v1";
+const V="alimenti-v11",IMG="alimenti-foto-v1",API="alimenti-api-v1";
 const SHELL=["./","./index.html","./manifest.webmanifest","./icon2-192.png","./icon2-512.png","./icon2-maskable-512.png","./apple-touch-icon2.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("alimenti-")&&![V,IMG,API].includes(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
